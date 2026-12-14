@@ -221,7 +221,7 @@ services:
       - "${PLATFORM_BIND_ADDRESS:-127.0.0.1}:9011:9011"
 
   create-buckets:
-    image: cgr.dev/chainguard/minio-client:latest
+    image: cgr.dev/chainguard/minio-client@sha256:83dc28c5f83874025e4343d33d228ed0a2f0c45346f6b0168bffb6ed35d68e67
     pull_policy: always
     depends_on:
       - minio
