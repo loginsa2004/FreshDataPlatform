@@ -278,23 +278,24 @@ jobs:
   minio-fixture-validation:
     name: MinIO sample fixture upload and object verification
     runs-on: ubuntu-latest
-    services:
-      minio:
-        image: minio/minio:RELEASE.2025-09-07T16-13-09Z
-        env:
-          MINIO_ROOT_USER: ciuser
-          MINIO_ROOT_PASSWORD: ci-minio-password-12345
-        ports:
-          - 9000:9000
-        options: >-
-          --health-cmd "curl -f http://localhost:9000/minio/health/ready || exit 1"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 20
-        command: server /data --console-address ":9001"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Start isolated MinIO test container
+        run: |
+          docker run -d --name minio-fixture -p 9000:9000 \
+            -e MINIO_ROOT_USER=ciuser \
+            -e MINIO_ROOT_PASSWORD=ci-minio-password-12345 \
+            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data --console-address ":9001"
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9000/minio/health/ready >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs minio-fixture
+          exit 1
 
       - name: Upload and verify ArcaP sample objects
         run: |
@@ -309,3 +310,7 @@ jobs:
                 mc stat "myminio/bronze/arcap_sample/$file"
               done
             '
+
+      - name: Stop MinIO test container
+        if: always()
+        run: docker rm -f minio-fixture || true
