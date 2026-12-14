@@ -191,3 +191,65 @@ jobs:
           DREMIO_PORT: "9047"
           DREMIO_SPACE: dev
           DREMIO_SPACE_FOLDER: no_schema
+
+  postgres-fixture-validation:
+    name: PostgreSQL source fixture bootstrap and idempotency
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: business_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d business_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Apply fixture bootstrap twice
+        env:
+          PGPASSWORD: ci
+        run: |
+          psql -h 127.0.0.1 -U ci -d business_db -v ON_ERROR_STOP=1 -f postgres/init-unified/01-business-demo.sql
+          psql -h 127.0.0.1 -U ci -d business_db -v ON_ERROR_STOP=1 -f postgres/init-unified/01-business-demo.sql
+
+      - name: Verify seeded relations and referential integrity
+        env:
+          PGPASSWORD: ci
+        run: |
+          psql -h 127.0.0.1 -U ci -d business_db -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF (SELECT COUNT(*) FROM public.customers) <> 5 THEN
+              RAISE EXCEPTION 'customers fixture count mismatch';
+            END IF;
+            IF (SELECT COUNT(*) FROM public.orders) <> 5 THEN
+              RAISE EXCEPTION 'orders fixture count mismatch';
+            END IF;
+            IF (SELECT COUNT(*) FROM public.minio_customers_simulation) <> 4 THEN
+              RAISE EXCEPTION 'simulated MinIO customers count mismatch';
+            END IF;
+            IF (SELECT COUNT(*) FROM public.minio_sales_simulation) <> 4 THEN
+              RAISE EXCEPTION 'simulated MinIO sales count mismatch';
+            END IF;
+            IF EXISTS (
+              SELECT 1 FROM public.orders o
+              LEFT JOIN public.customers c ON c.id = o.customer_id
+              WHERE c.id IS NULL
+            ) THEN
+              RAISE EXCEPTION 'orders contain an orphan customer reference';
+            END IF;
+          END $$;
+          SQL
