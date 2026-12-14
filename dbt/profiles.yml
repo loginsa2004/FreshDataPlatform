@@ -20,6 +20,6 @@ unified_data_engineering:
       password: "{{ env_var('DREMIO_PASSWORD', 'UNCONFIGURED') }}"
       dremio_space: "{{ env_var('DREMIO_SPACE', 'dev') }}"
       dremio_space_folder: "{{ env_var('DREMIO_SPACE_FOLDER', 'no_schema') }}"
-      use_ssl: false
-      verify_ssl: false
+      use_ssl: "{{ env_var('DREMIO_USE_SSL', 'false') | as_bool }}"
+      verify_ssl: "{{ env_var('DREMIO_VERIFY_SSL', 'true') | as_bool }}"
       threads: 4
