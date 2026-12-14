@@ -67,7 +67,7 @@ pipeline = [
     "acryl-datahub-airflow-plugin>=0.12.0", "apache-airflow>=2.8.0",
     "apache-airflow-providers-apache-spark>=4.7.0",
 ]
-dremio = ["dbt-core>=1.10.0,<2.0.0; python_version >= '3.11'", "dbt-dremio>=1.9.0; python_version >= '3.11'"]
+dremio = ["dbt-core>=1.11.0,<1.12.0; python_version >= '3.10'", "dbt-dremio>=1.11.0,<1.12.0; python_version >= '3.10'"]
 superset = ["apache-superset>=3.0.0", "sqlalchemy-dremio>=3.0.4"]
 openmetadata = ["openmetadata-ingestion[postgres,dbt]==1.9.7"]
 elasticsearch = ["elasticsearch>=8.15.0"]
