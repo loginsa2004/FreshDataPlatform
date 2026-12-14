@@ -264,3 +264,24 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch workflow, required checks, DCO
 This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
 Third-party runtime components keep their own licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+
+## Integrated ArcaP capabilities
+
+The unified platform also incorporates the ArcaP capability areas into the
+same repository and operational surface. These include Dremio lakehouse/query
+services, Apache Polaris/Iceberg catalog integration, Airbyte ingestion,
+OpenMetadata catalog and lineage, Superset analytics, and the local AI/RAG
+service family (Ollama, Qdrant, embedding service, RAG API, and Chat UI).
+
+These are source/project capabilities, not a claim that every service is
+currently deployed, healthy, production-ready, or interoperable in every
+combination. Use the component deployment guides and verified CI/runtime
+results for actual readiness. The dbt layer documents separate PostgreSQL and
+Dremio targets; adapter-specific SQL must be compiled and tested per target.
+
+## Maintainers and attribution
+
+This unified source tree retains the FreshDataPlatform maintainer ownership
+and ArcaP attribution. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md),
+and [SECURITY.md](SECURITY.md) for the consolidated legal and project policies.
