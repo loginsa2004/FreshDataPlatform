@@ -285,3 +285,33 @@ setup:  ## Initial setup (create venv, install deps, copy .env)
 	$(PYTHON) -m venv .venv
 	@echo "Run 'source .venv/bin/activate' then 'make dev-install'"
 	@if [ ! -f .env ]; then cp .env.template .env && echo "Created .env from template - please edit with your secrets"; fi
+
+
+# ArcaP-compatible operational aliases (safe, non-destructive)
+# These aliases use the unified repository's configured tools and compose file.
+.PHONY: platform-status platform-logs platform-check arcap-dbt-deps arcap-dbt-parse arcap-dbt-compile arcap-dbt-test arcap-dbt-docs
+platform-status: ## Show services in the unified Compose project
+	docker compose ps
+
+platform-logs: ## Follow logs for the unified Compose project
+	docker compose logs -f --tail=200
+
+platform-check: ## Check required local tooling without changing infrastructure
+	@command -v docker >/dev/null && docker --version
+	@command -v python3 >/dev/null && python3 --version
+	@command -v make >/dev/null && make --version | head -n 1
+
+arcap-dbt-deps: ## Resolve the unified dbt package manifest
+	$(DBT) deps --project-dir dbt --profiles-dir dbt
+
+arcap-dbt-parse: ## Parse unified dbt project without connecting to a warehouse
+	$(DBT) parse --project-dir dbt --profiles-dir dbt
+
+arcap-dbt-compile: ## Compile unified dbt project (select target with DBT_TARGET)
+	$(DBT) compile --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
+
+arcap-dbt-test: ## Run dbt tests for the selected target
+	$(DBT) test --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
+
+arcap-dbt-docs: ## Generate dbt documentation
+	$(DBT) docs generate --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
