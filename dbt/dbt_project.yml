@@ -48,6 +48,7 @@ models:
     phase3_direct_comparison:
       staging:
         +materialized: view
+        +database: analytics
         +schema: phase3
       intermediate:
         +materialized: table
