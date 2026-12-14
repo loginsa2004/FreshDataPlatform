@@ -79,7 +79,7 @@ jobs:
 
       - name: Compile Python source
         run: |
-          python -m compileall -q airflow pipelines shared scripts tests
+          python -m compileall -q airflow dags ops pipelines shared scripts src tests
 
       - name: Validate shell scripts
         run: |
