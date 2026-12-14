@@ -1,14 +1,23 @@
-open_data_platform_parallel_dbt:
+unified_data_engineering:
   target: local
   outputs:
     local:
       type: postgres
       host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
       port: "{{ env_var('WAREHOUSE_PORT', '5433') | int }}"
-      user: "{{ env_var('WAREHOUSE_USER', 'admin') }}"
-      pass: "{{ env_var('WAREHOUSE_PASSWORD', 'admin') }}"
+      user: "{{ env_var('WAREHOUSE_USER') }}"
+      pass: "{{ env_var('WAREHOUSE_PASSWORD') }}"
       dbname: "{{ env_var('WAREHOUSE_DB', 'odp_dw') }}"
       schema: "{{ env_var('DBT_SCHEMA', 'dbt') }}"
       threads: 4
       connect_timeout: 10
       sslmode: disable
+    dremio:
+      type: dremio
+      host: "{{ env_var('DREMIO_HOST', 'localhost') }}"
+      port: "{{ env_var('DREMIO_PORT', '9047') | int }}"
+      user: "{{ env_var('DREMIO_USER') }}"
+      password: "{{ env_var('DREMIO_PASSWORD') }}"
+      database: "{{ env_var('DREMIO_DATABASE', 'dremio') }}"
+      schema: "{{ env_var('DREMIO_SCHEMA', 'dev') }}"
+      threads: 4
