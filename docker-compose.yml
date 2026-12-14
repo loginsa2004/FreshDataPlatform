@@ -776,6 +776,7 @@ services:
     volumes:
       - dremio-data:/opt/dremio/data
       - dremio-conf:/opt/dremio/conf
+      - ./config/dremio.conf:/opt/dremio/conf/dremio.conf:ro
     depends_on:
       minio:
         condition: service_started
