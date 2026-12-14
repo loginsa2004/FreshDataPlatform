@@ -65,30 +65,28 @@ The module names and IDs below reproduce the exact DE-001 through DE-025 list in
 
 ## CI evidence and merge gate
 
-The latest fully successful six-job `Unified Integration CI` run completed on
-commit `5ca223d9433d0cec11186e1e333504b1e5de8b46`. It verified:
+The latest six-job `Unified Integration CI` run passed on code commit
+`9c63e3daaf0ce6acff86e439c18d2ca047ccbc73`.
+[View the successful GitHub Actions run](https://github.com/loginsa2004/FreshDataPlatform/actions/runs/49189479229).
+
+Verified gates:
 - Python compile across `airflow/`, `dags/`, `ops/`, `pipelines/`,
   `shared/`, `scripts/`, `src/` and `tests/`;
-- TOML/YAML parsing (66 YAML files at run time), shell syntax and focused
-  cleanup/credential safety regression tests;
+- TOML/YAML parsing, shell syntax and focused cleanup/credential safety tests;
 - Docker Compose configuration and loopback-only published-port validation;
 - PostgreSQL dbt dependency installation and profile/project parse;
 - Dremio `dbt-core 1.11.17` + `dbt-dremio 1.11.0` compatibility and target parse;
-- PostgreSQL 16 execution of the synthetic source bootstrap twice, followed by
-  row-count assertions for all four fixture relations and customer/order
-  referential integrity;
-- MinIO server/client container startup, Bronze bucket creation, upload of all
-  five imported ArcaP sample files, and object verification.
+- PostgreSQL 16 fixture bootstrap run twice, with row-count and
+  referential-integrity assertions;
+- digest-pinned Chainguard MinIO server/client startup, Bronze bucket creation,
+  upload of all five imported ArcaP sample files and object verification;
+- canonical 19 shared paths verified to exist and differ from FreshDataPlatform
+  main.
 
-The MinIO server/client image digests captured by that successful run were
-subsequently pinned in Compose and Kubernetes manifests. A follow-up workflow
-for the exact digest-pinned references is pending; those digests are the same
-images that passed the successful run above.
-
-This is strong source/configuration and local service-fixture evidence, but it
-is not a live whole-platform PASS. It does not prove Dremio source registration
-or model execution, a real Airbyte sync, physical MinIO production ingestion,
-Elasticsearch source/index readiness, Kubernetes rollout, backup/restore or
-customer acceptance.
+This is source/configuration and local fixture evidence, not a live
+whole-platform PASS. It does not prove Dremio source registration or model
+execution, a real Airbyte sync, production MinIO ingestion, Elasticsearch
+source/index readiness, Kubernetes rollout, backup/restore or customer
+acceptance.
 
 **No module is PASS. No PR or final merge is authorized by this report.** Continue on this integration branch only; keep both source `main` branches unchanged and keep NILA/COLOSSUS Engine untouched.
