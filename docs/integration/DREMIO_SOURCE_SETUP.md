@@ -98,7 +98,9 @@ The current development fixtures are deliberately PostgreSQL-backed. To move
 the MinIO-origin models to real object storage, add an S3-compatible source in
 Dremio named exactly `MinIO_DemoData` (the name used by the imported source
 metadata). Use the Compose service hostname `minio` and port `9000`, not
-`localhost`, because Dremio runs in the Compose network. Configure the source
+`localhost`, because Dremio runs in the Compose network. The S3 API remains
+MinIO-compatible and is served by the public Chainguard MinIO image; the
+upstream community image is no longer published to Docker Hub/Quay. Configure the source
 as MinIO/S3-compatible storage with the endpoint `http://minio:9000`, the
 MinIO access key and secret from the untracked environment, and the region
 configured by `AWS_REGION`. Enable path-style access if required by the Dremio
