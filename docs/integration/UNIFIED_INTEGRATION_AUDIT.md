@@ -116,3 +116,20 @@ Therefore all 19 files are **IMPLEMENTED, NOT YET PASS**. Final merge remains bl
 All 19 canonical shared paths have a unified file on this branch. Static GitHub tree checks confirmed that all 19 differ from FreshDataPlatform `main`; the target tree also contains the imported dbt models/tests and Dremio support files. FreshDataPlatform `main`, ArcaP `main`, and the COLOSSUS repository were not modified. No PR or final merge has been created.
 
 The latest code is **implemented but not runtime PASS**. Run the local validator on the integration branch, fix every FAIL, resolve the documented source/data blockers, and attach evidence to this report before opening or merging a PR.
+
+
+## Static GitHub verification snapshot
+
+Verified against integration head `924ebe03a8a275c82b284ae7bbb17149476f8736`:
+
+- 19/19 canonical shared paths exist and each differs from the FreshDataPlatform `main` blob.
+- Unified Compose contains 43 service definitions; static dependency-name scan found no missing `depends_on` services.
+- 33 required Compose environment variables are represented in `.env.template`; none are empty, and static scan found no remaining `change_me`/admin-password fallback lines in Compose.
+- Makefile static target scan found no duplicate target names.
+- Unified dbt tree contains 48 SQL model files and five imported Phase-3 singular tests.
+- Both MIT copyright notices are present in the unified `LICENSE`.
+- Dremio config and bootstrap SQL are present; Dremio profile uses `software_host` and Phase-3 `analytics` config is retained.
+- FreshDataPlatform `main` remains at `b1b33ae6756b31533cc73be8c413c6b605be6686`; ArcaP `main` remains at `61ae0c5491d6c74affea208b2f8c8ac4be9cd50e`.
+- GitHub Actions reports zero workflow runs for this integration branch; no CI pass is claimed.
+
+These are static repository checks only. YAML/TOML parsing, Docker Compose CLI validation, dbt dependency regeneration/compilation, Python tests, secret scanning, live service health, source registration, data correctness, Kubernetes validation and legal review still require local execution/review. The local runner is `bash scripts/validate-unified-integration.sh`.
