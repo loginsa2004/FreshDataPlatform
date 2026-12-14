@@ -1,5 +1,6 @@
-# Open Data Platform - Development Commands
-w.PHONY: install dev-install test lint format format-check run clean help schema-validate schema-drift-check dbt-debug dbt-build-seed dbt-docs-generate dbt-docs-refresh dbt-docs-watch e2e-test test-e2e test-sso qa-test run-odp-staffing-demand run-odp-staffing-demand-metadata warehouse-metadata-init warehouse-security create-warehouse-user fabric-import observability-verify k8s-aks-smoke bootstrap-all bootstrap_all compose-up-minimal compose-down-minimal k8s-dev-up k8s-dev-up-full k8s-dev-down k8s-sso-gateway-up k8s-sso-gateway-forward k8s-sso-gateway-forward-stop k8s-aks-up k8s-aks-update-images k8s-aks-down scaleway-redeploy-all scaleway-destroy-all platform-init-domain platform-add-entity platform-validate platform-sync tf-init tf-validate tf-plan tf-apply tf-destroy tf-output tf-bootstrap-state
+# Unified Data Engineering Platform - Development Commands
+.DEFAULT_GOAL := help
+.PHONY: install dev-install test lint format format-check run clean help schema-validate schema-drift-check dbt-debug dbt-build-seed dbt-docs-generate dbt-docs-refresh dbt-docs-watch e2e-test test-e2e test-sso qa-test run-odp-staffing-demand run-odp-staffing-demand-metadata warehouse-metadata-init warehouse-security create-warehouse-user fabric-import observability-verify k8s-aks-smoke bootstrap-all bootstrap_all compose-up-minimal compose-down-minimal k8s-dev-up k8s-dev-up-full k8s-dev-down k8s-sso-gateway-up k8s-sso-gateway-forward k8s-sso-gateway-forward-stop k8s-aks-up k8s-aks-update-images k8s-aks-down scaleway-redeploy-all scaleway-destroy-all platform-init-domain platform-add-entity platform-validate platform-sync tf-init tf-validate tf-plan tf-apply tf-destroy tf-output tf-bootstrap-state
 
 # Default Python
 PYTHON := .venv/bin/python
@@ -315,3 +316,45 @@ arcap-dbt-test: ## Run dbt tests for the selected target
 
 arcap-dbt-docs: ## Generate dbt documentation
 	$(DBT) docs generate --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
+
+
+# ArcaP operational aliases mapped to the unified Compose/dbt configuration.
+.PHONY: deploy deploy-quick start stop restart down status logs dbt-deps dbt-run dbt-test dbt-docs urls
+deploy: ## Start the complete unified service stack
+	docker compose up -d
+
+deploy-quick: ## Start the core lakehouse services without the full stack
+	docker compose up -d arcap-postgres minio dremio polaris
+
+start: deploy ## Alias for deploy
+
+stop: ## Stop unified services without deleting persistent volumes
+	docker compose stop
+
+restart: ## Restart unified services
+	docker compose restart
+
+down: ## Remove unified service containers and networks; persistent volumes are retained
+	docker compose down
+
+status: platform-status ## Alias for platform-status
+
+logs: platform-logs ## Alias for platform-logs
+
+dbt-deps: arcap-dbt-deps ## Resolve dbt packages
+
+dbt-run: ## Run dbt models for the selected target (DBT_TARGET=local|dremio)
+	$(DBT) run --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
+
+dbt-test: arcap-dbt-test ## Run dbt tests for the selected target
+
+dbt-docs: arcap-dbt-docs ## Generate dbt documentation
+
+urls: ## Print unified service endpoints (no credentials)
+	@echo "Airflow:      http://localhost:8080"
+	@echo "Superset:     http://localhost:8088"
+	@echo "MinIO:        http://localhost:9001"
+	@echo "Dremio:       http://localhost:9047"
+	@echo "Polaris:      http://localhost:8181"
+	@echo "OpenMetadata: http://localhost:8585"
+	@echo "Grafana:      http://localhost:3000"
