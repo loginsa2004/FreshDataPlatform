@@ -58,6 +58,15 @@ done
 
 if command -v git >/dev/null 2>&1; then
   if git diff --check; then pass "working tree whitespace/conflict check"; else fail "git diff --check"; fi
+  if git remote get-url origin >/dev/null 2>&1; then
+    if git fetch origin main --quiet; then
+      if git diff --check origin/main...HEAD; then pass "integration branch diff whitespace/conflict check"; else fail "integration branch diff check"; fi
+    else
+      warn "could not fetch origin/main; branch-wide diff check deferred"
+    fi
+  else
+    warn "origin remote missing; branch-wide diff check deferred"
+  fi
 fi
 
 if command -v python3 >/dev/null 2>&1; then
@@ -125,7 +134,12 @@ fi
 
 if command -v docker >/dev/null 2>&1; then
   if docker compose version >/dev/null 2>&1; then
-    if docker compose config --quiet; then pass "docker compose config"; else fail "docker compose config"; fi
+    if docker compose config --quiet; then
+      pass "docker compose config"
+      if docker compose config --services >/dev/null; then pass "unified Compose service graph"; else fail "Compose service graph"; fi
+    else
+      fail "docker compose config"
+    fi
   else
     warn "Docker Compose v2 unavailable; Compose validation deferred"
   fi
