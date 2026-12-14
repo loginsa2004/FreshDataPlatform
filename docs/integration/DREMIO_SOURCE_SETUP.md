@@ -96,6 +96,12 @@ The dbt Dremio profile uses the Dremio Software API port (9047) for the adapter;
 the PostgreSQL-compatible SQL/JDBC listener (31010) is a different protocol
 port. Do not substitute 31010 into `DREMIO_PORT`.
 
+The dbt profile reads `DREMIO_USE_SSL` and `DREMIO_VERIFY_SSL` as booleans.
+For the local HTTP-only Compose service, keep `DREMIO_USE_SSL=false`. Keep
+certificate verification enabled (`DREMIO_VERIFY_SSL=true`) whenever TLS is
+used. Set verification to false only for a deliberate local self-signed
+certificate test; production must use a trusted CA and verification enabled.
+
 After both sources exist:
 
 ```bash
