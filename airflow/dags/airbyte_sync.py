@@ -4,6 +4,7 @@ The DAG is deliberately unscheduled. Configure the Airbyte endpoint, application
 credentials, and a real connection ID before triggering it manually.
 """
 from datetime import datetime, timezone
+import logging
 import os
 import time
 
@@ -11,6 +12,9 @@ import requests
 from airflow import DAG
 from airflow.exceptions import AirflowException
 from airflow.operators.python import PythonOperator
+
+
+log = logging.getLogger(__name__)
 
 
 def trigger_and_wait_for_sync():
@@ -66,6 +70,25 @@ def trigger_and_wait_for_sync():
         response.raise_for_status()
         return response.json()
 
+    def cancel_job(job_id):
+        if not token:
+            return
+        headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+        response = session.delete(
+            base_url + "/jobs/" + str(job_id),
+            headers=headers,
+            timeout=(10, 30),
+        )
+        if response.status_code == 401:
+            refreshed = refresh_token()
+            headers["Authorization"] = "Bearer " + refreshed
+            response = session.delete(
+                base_url + "/jobs/" + str(job_id),
+                headers=headers,
+                timeout=(10, 30),
+            )
+        response.raise_for_status()
+
     job = api_request(
         "POST",
         "/jobs",
@@ -91,6 +114,14 @@ def trigger_and_wait_for_sync():
             )
         time.sleep(poll_interval)
 
+    try:
+        cancel_job(job_id)
+    except requests.RequestException as exc:
+        log.warning(
+            "Could not cancel timed-out Airbyte job %s (%s).",
+            job_id,
+            type(exc).__name__,
+        )
     raise AirflowException(
         "Airbyte sync job {} exceeded timeout of {} seconds.".format(job_id, timeout_seconds)
     )
