@@ -81,3 +81,38 @@ Implementation commits are present on `integration/unified-data-engineering`; th
 **Validation is not complete.** No GitHub Actions workflow run is associated with the current branch head, and this session has not run local Docker Compose, dbt, Python dependency resolution, Makefile, or Kubernetes checks. In particular, `dbt/package-lock.yml` retains the known FreshDataPlatform 1.3.3 lock hash; it must be regenerated with `dbt deps` before that path can pass. The Compose graph still requires `docker compose config`, service health checks, and pinned-image/security review. Python dependency compatibility and both dbt adapter targets remain unverified.
 
 Therefore all 19 files are **IMPLEMENTED, NOT YET PASS**. Final merge remains blocked until every applicable validation gate succeeds and the legal attribution review is complete.
+
+
+## Expanded integration checkpoint — 2026-12-14
+
+### Source/model imports completed on the integration branch
+
+- Imported ArcaP's 20 unique dbt SQL models, six model/source YAML files, and five singular Phase-3 dbt tests. FreshDataPlatform's existing 35 dbt model assets were retained; the unified tree now contains 48 SQL model files and the five imported Phase-3 tests.
+- Imported ArcaP's Dremio runtime configuration to `config/dremio.conf` and its Dremio demonstration bootstrap SQL to `dremio/scripts/setup.sql`; mounted the Dremio configuration into the unified Compose service.
+- Unified the dbt profile using the documented Dremio Software profile fields (`software_host`, `port`, `user`, `password`, `dremio_space`, `dremio_space_folder`, `use_ssl`) and retained a PostgreSQL target.
+- Preserved ArcaP's Phase-3 `analytics` database config, dbt model/source metadata and tests.
+- Added `docs/integration/25_DE_MODULE_VERIFICATION.md` with a source-evidence matrix. No authoritative 25-module/A–Z blueprint document was found in either repository, so the matrix explicitly identifies itself as a provisional working taxonomy.
+- Added `scripts/validate-unified-integration.sh` for local TOML/YAML/Python, Makefile, Compose, dbt, unit-test, lint, secret-scan and branch-diff checks. It reports unavailable tools as WAIT, not PASS.
+
+### Security and topology corrections
+
+- Replaced weak sample password/secret values in `.env.template` with explicit replacement placeholders; the optional Teams webhook no longer blocks Compose startup.
+- Changed remaining Keycloak/Superset/Grafana sample client-secret fallbacks to required environment variables.
+- Restricted OpenMetadata MySQL and Elasticsearch host ports to loopback.
+- Disabled unrestricted OpenMetadata registration by default through an empty allow-list.
+- Pinned Dremio OSS to the verified `26.0.5` image tag. Polaris remains on the upstream-documented `latest` tag and must be pinned to a reviewed digest before production use.
+
+### Explicit blockers — do not mark these as PASS
+
+1. ArcaP Airbyte Compose overlays have not been integrated. Static credentials, external network names, and stale database/service references in those files require a secure rewrite; copying them as-is would be unsafe.
+2. ArcaP AI/RAG containers (Ollama, Qdrant, embedding service, RAG API, Chat UI) have been identified but not imported or wired into the unified runtime. This does not include COLOSSUS Engine or NILA; both remain untouched.
+3. Imported Phase-3 dbt models require Dremio sources `PostgreSQL_BusinessDB` and `elasticsearch`, plus the expected MinIO-backed datasets. These sources are not auto-provisioned by the current setup SQL.
+4. `stg_minio_sales.sql` is a zero-row placeholder; `phase3_stg_minio_customers.sql` expects a simulation table that is not created by the imported setup SQL.
+5. ArcaP's historical PostgreSQL initialization scripts were not copied or mounted: one contains a hardcoded database password, and the enrichment script assumes a different table schema than the base initializer. They must be reconciled before use.
+6. dbt package lock regeneration, Python dependency resolution, both dbt adapter compiles/tests, Docker Compose validation, service health, security scanning, Kubernetes validation and live data tests remain unexecuted in this hosted session.
+
+### Current verified branch state
+
+All 19 canonical shared paths have a unified file on this branch. Static GitHub tree checks confirmed that all 19 differ from FreshDataPlatform `main`; the target tree also contains the imported dbt models/tests and Dremio support files. FreshDataPlatform `main`, ArcaP `main`, and the COLOSSUS repository were not modified. No PR or final merge has been created.
+
+The latest code is **implemented but not runtime PASS**. Run the local validator on the integration branch, fix every FAIL, resolve the documented source/data blockers, and attach evidence to this report before opening or merging a PR.
