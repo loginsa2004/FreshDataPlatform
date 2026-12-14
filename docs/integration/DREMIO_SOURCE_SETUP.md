@@ -90,7 +90,26 @@ synthetic fixtures or connect the approved event/log pipeline before running
 `stg_es_*` models. Do not mark Elasticsearch models as runtime-ready until
 each index exists and its field mappings match the SQL.
 
-## 4. dbt target and validation sequence
+## 5. dbt target and validation sequence
+
+## 4. Register the physical MinIO source (production data path)
+
+The current development fixtures are deliberately PostgreSQL-backed. To move
+the MinIO-origin models to real object storage, add an S3-compatible source in
+Dremio named exactly `MinIO_DemoData` (the name used by the imported source
+metadata). Use the Compose service hostname `minio` and port `9000`, not
+`localhost`, because Dremio runs in the Compose network. Configure the source
+as MinIO/S3-compatible storage with the endpoint `http://minio:9000`, the
+MinIO access key and secret from the untracked environment, and the region
+configured by `AWS_REGION`. Enable path-style access if required by the Dremio
+connector version. Keep the source credentials read-only for dbt model
+execution; use a separate write identity for ingestion.
+
+Create/verify the approved bucket and Dremio VDS relations for customer and
+sales data. Do not change dbt from the synthetic PostgreSQL fixture until the
+real source path is tested, field mappings are reconciled and the VDS names
+are agreed. Do not expose MinIO's unauthenticated development endpoint outside
+the isolated local network.
 
 The dbt Dremio profile uses the Dremio Software API port (9047) for the adapter;
 the PostgreSQL-compatible SQL/JDBC listener (31010) is a different protocol
@@ -115,7 +134,7 @@ Run the PostgreSQL target separately. A successful parse alone does not prove
 that Dremio source registration, SQL dialect, materializations, or data
 quality are correct.
 
-## 5. Reset and migration warning
+## 6. Reset and migration warning
 
 The init script runs only for an empty PostgreSQL data directory. Existing
 volumes must be inspected and migrated deliberately. Do not run ArcaP's
