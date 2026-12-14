@@ -133,3 +133,61 @@ Verified against integration head `924ebe03a8a275c82b284ae7bbb17149476f8736`:
 - GitHub Actions reports zero workflow runs for this integration branch; no CI pass is claimed.
 
 These are static repository checks only. YAML/TOML parsing, Docker Compose CLI validation, dbt dependency regeneration/compilation, Python tests, secret scanning, live service health, source registration, data correctness, Kubernetes validation and legal review still require local execution/review. The local runner is `bash scripts/validate-unified-integration.sh`.
+
+
+## Canonical blueprint and integration-hardening checkpoint — 2026-12-14
+
+### Authoritative 25-module source recovered
+
+The Library contains `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.2 (13 pages). The previous provisional module taxonomy has been replaced with the exact DE-001 through DE-025 module names and minimum responsibilities from that document. The corrected audit artifacts are:
+- `docs/integration/25_DE_MODULE_VERIFICATION.md`: exact DE-001 to DE-025 source/evidence/status/gap matrix.
+- `docs/integration/DATA_ENGINEERING_AZ_BLUEPRINT_CROSSWALK.md`: 25 services, 12 functional responsibility areas, end-to-end architecture, governance/security, customer lifecycle/approval gates, first-foundation acceptance criteria and repository structure crosswalk.
+- `docs/integration/TERMUX_VALIDATION_HANDOFF.md`: gated Termux vs Docker-host checklist. It intentionally contains no merge command.
+
+### Additional integration work
+
+- Airbyte is now represented by a manual-only Airflow DAG (`airflow/dags/airbyte_sync.py`) using the supported self-managed public API. Its endpoint, application credentials and connection ID are environment-driven and fail closed when missing.
+- Airbyte's legacy ArcaP Compose overlays remain excluded. The supported deployment contract uses the official `abctl` path on a Docker-capable host; Android Termux is not the Docker/Kubernetes deployment host.
+- Added optional Airbyte environment variables to the scheduler and `.env.template`.
+- Added a synthetic PostgreSQL bootstrap for the ArcaP business source and Phase-3 fixtures. The MinIO-origin sales fixture now yields deterministic rows through the Dremio PostgreSQL source; it is explicitly not claimed as physical MinIO ingestion.
+- Added Dremio source setup instructions for `PostgreSQL_BusinessDB` and `elasticsearch`.
+- Hardened destructive cleanup: local cleanup is disabled by default; MinIO cleanup requires explicit opt-in, an explicit bucket allow-list and explicit credentials; TLS verification is no longer disabled by default.
+- Removed default `admin/admin` warehouse credentials from the warehouse security bootstrap; explicit warehouse user/password are required.
+- Added regression tests for cleanup and credential safety gates.
+- Scoped the existing security workflow to pull requests/main/scheduled/manual runs instead of unintended integration-branch pushes.
+
+### CI evidence
+
+A previous `Unified Integration CI` run passed on commit
+`aae058a91fee67dffcf6f191f7be447a445342bb` for Python/shell source validation,
+TOML/YAML parsing, Docker Compose configuration, dbt dependency installation
+and dbt parse. It did not prove live service health or real data flows.
+
+The new cleanup/credential regression tests and workflow updates are committed
+after that passing run. Their latest CI run must complete successfully before
+this checkpoint can be considered CI-verified. Do not infer PASS from the
+earlier run.
+
+### Remaining blockers before Termux hand-off
+
+1. Review the latest CI result on the current integration head, including the
+   new destructive-cleanup and warehouse-credential regression tests.
+2. Register Dremio PostgreSQL and Elasticsearch sources and verify actual
+   relations/index mappings on a Docker-capable host.
+3. Run both dbt targets against their intended sources; current CI covers
+   dependency/parse and PostgreSQL profile parsing, not Dremio runtime builds.
+4. Configure Airbyte with a real application and connection; run the manual
+   Airflow DAG and reconcile source/target rows.
+5. Provision physical MinIO and Elasticsearch data paths; the synthetic
+   PostgreSQL fixture is not a production ingestion path.
+6. AI/RAG containers remain excluded pending license and security hardening.
+   NILA and COLOSSUS Engine remain untouched.
+7. DE-017 Audit Engine, DE-021 Backup Manager, DE-022 Recovery Manager and
+   DE-023 Cost Monitor remain NOT EVIDENCED. DE-015 MDM is only a comparison
+   model, not a golden-record engine.
+8. Complete runtime security, backup/restore, cost attribution, deployment
+   rollback, customer UAT and legal/privacy acceptance.
+
+The integration branch remains the only write target. FreshDataPlatform main,
+ArcaP main, NILA and COLOSSUS Engine remain untouched. No PR or final merge
+has been created.
