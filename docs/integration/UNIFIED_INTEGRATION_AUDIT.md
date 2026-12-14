@@ -118,7 +118,7 @@ All 19 canonical shared paths have a unified file on this branch. Static GitHub 
 The latest code is **implemented but not runtime PASS**. Run the local validator on the integration branch, fix every FAIL, resolve the documented source/data blockers, and attach evidence to this report before opening or merging a PR.
 
 
-## Static GitHub verification snapshot
+## Historical static GitHub verification snapshot (before the integration CI workflow was added)
 
 Verified against integration head `924ebe03a8a275c82b284ae7bbb17149476f8736`:
 
@@ -130,9 +130,9 @@ Verified against integration head `924ebe03a8a275c82b284ae7bbb17149476f8736`:
 - Both MIT copyright notices are present in the unified `LICENSE`.
 - Dremio config and bootstrap SQL are present; Dremio profile uses `software_host` and Phase-3 `analytics` config is retained.
 - FreshDataPlatform `main` remains at `b1b33ae6756b31533cc73be8c413c6b605be6686`; ArcaP `main` remains at `61ae0c5491d6c74affea208b2f8c8ac4be9cd50e`.
-- GitHub Actions reports zero workflow runs for this integration branch; no CI pass is claimed.
+- At that historical snapshot, GitHub Actions reported zero workflow runs for this integration branch; the dedicated CI workflow was added later.
 
-These are static repository checks only. YAML/TOML parsing, Docker Compose CLI validation, dbt dependency regeneration/compilation, Python tests, secret scanning, live service health, source registration, data correctness, Kubernetes validation and legal review still require local execution/review. The local runner is `bash scripts/validate-unified-integration.sh`.
+These were static repository checks only. Subsequent CI evidence is recorded below. Live Compose service health, source registration, Dremio model execution, real Airbyte sync, physical MinIO/Elasticsearch data, Kubernetes rollout, backup/restore and legal review still require a Docker-capable host and owner review.
 
 
 ## Canonical blueprint and integration-hardening checkpoint — 2026-12-14
@@ -158,20 +158,35 @@ The Library contains `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.
 
 ### CI evidence
 
-A previous `Unified Integration CI` run passed on commit
-`aae058a91fee67dffcf6f191f7be447a445342bb` for Python/shell source validation,
-TOML/YAML parsing, Docker Compose configuration, dbt dependency installation
-and dbt parse. It did not prove live service health or real data flows.
+The dedicated GitHub Actions workflow `Unified Integration CI` passed on code
+commit `4303d808c6cbbdecfebf72b28381cb5f1aa4c813`; all five jobs completed
+successfully. Documentation-only commits were subsequently added to the same
+integration branch.
 
-The new cleanup/credential regression tests and workflow updates are committed
-after that passing run. Their latest CI run must complete successfully before
-this checkpoint can be considered CI-verified. Do not infer PASS from the
-earlier run.
+Verified gates:
+- Python compile across `airflow/`, `dags/`, `ops/`, `pipelines/`,
+  `shared/`, `scripts/`, `src/` and `tests/`.
+- TOML/YAML parsing (66 YAML files at run time), shell syntax and focused
+  cleanup/credential safety regression tests.
+- Docker Compose configuration model validation.
+- PostgreSQL dbt dependency installation and profile/project parse.
+- Dremio adapter compatibility using `dbt-core 1.11.17` and
+  `dbt-dremio 1.11.0`, plus Dremio-target project/profile parse.
+- PostgreSQL 16 fixture bootstrap executed twice, with row-count assertions
+  for customers/orders/simulated MinIO customer/sales relations and a
+  referential-integrity assertion.
+- Canonical 19 shared paths verified to exist and differ from FreshDataPlatform
+  main.
+
+This is source/configuration and PostgreSQL fixture CI evidence. It does not
+prove live Compose services, Dremio source registration or model execution,
+real Airbyte sync, physical MinIO/Elasticsearch ingestion, Kubernetes
+deployment, backup/restore, production security or customer acceptance.
 
 ### Remaining blockers before Termux hand-off
 
-1. Review the latest CI result on the current integration head, including the
-   new destructive-cleanup and warehouse-credential regression tests.
+1. CI is green for the code commit above; rerun the same workflow if any further
+   source/configuration code changes are made before the Termux hand-off.
 2. Register Dremio PostgreSQL and Elasticsearch sources and verify actual
    relations/index mappings on a Docker-capable host.
 3. Run both dbt targets against their intended sources; current CI covers
