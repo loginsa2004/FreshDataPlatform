@@ -145,10 +145,10 @@ services:
       - KEYCLOAK_AIRFLOW_CLIENT_SECRET=${KEYCLOAK_AIRFLOW_CLIENT_SECRET:?Set KEYCLOAK_AIRFLOW_CLIENT_SECRET}
       - KEYCLOAK_DATAHUB_CLIENT_SECRET=${KEYCLOAK_DATAHUB_CLIENT_SECRET:?Set KEYCLOAK_DATAHUB_CLIENT_SECRET}
       - KEYCLOAK_MINIO_CLIENT_SECRET=${KEYCLOAK_MINIO_CLIENT_SECRET:?Set KEYCLOAK_MINIO_CLIENT_SECRET}
-      - KEYCLOAK_SUPERSET_CLIENT_SECRET=${KEYCLOAK_SUPERSET_CLIENT_SECRET:-change_me_keycloak_superset_secret}
-      - KEYCLOAK_GRAFANA_CLIENT_SECRET=${KEYCLOAK_GRAFANA_CLIENT_SECRET:-change_me_keycloak_grafana_secret}
+      - KEYCLOAK_SUPERSET_CLIENT_SECRET=${KEYCLOAK_SUPERSET_CLIENT_SECRET:?Set KEYCLOAK_SUPERSET_CLIENT_SECRET}
+      - KEYCLOAK_GRAFANA_CLIENT_SECRET=${KEYCLOAK_GRAFANA_CLIENT_SECRET:?Set KEYCLOAK_GRAFANA_CLIENT_SECRET}
       - KEYCLOAK_DEFAULT_USER_PASSWORD=${KEYCLOAK_DEFAULT_USER_PASSWORD:?Set KEYCLOAK_DEFAULT_USER_PASSWORD}
-      - KEYCLOAK_DEMO_USER_PASSWORD=${KEYCLOAK_DEMO_USER_PASSWORD:-demo}
+      - KEYCLOAK_DEMO_USER_PASSWORD=${KEYCLOAK_DEMO_USER_PASSWORD:?Set KEYCLOAK_DEMO_USER_PASSWORD}
       - KEYCLOAK_DEMO_AUTO_LOGIN=${KEYCLOAK_DEMO_AUTO_LOGIN:-false}
       - KEYCLOAK_DEMO_AUTOLOGIN_USERNAME=${KEYCLOAK_DEMO_AUTOLOGIN_USERNAME:-odp-admin}
     entrypoint: ["/bin/sh", "/opt/keycloak/data/import/scripts/start_with_demo_theme.sh"]
@@ -251,7 +251,7 @@ services:
       - SUPERSET_ADMIN_PASSWORD=${SUPERSET_ADMIN_PASSWORD:?Set SUPERSET_ADMIN_PASSWORD}
       - MAPBOX_API_KEY=${MAPBOX_API_KEY:-}
       - KEYCLOAK_SUPERSET_CLIENT_ID=${KEYCLOAK_SUPERSET_CLIENT_ID:-superset}
-      - KEYCLOAK_SUPERSET_CLIENT_SECRET=${KEYCLOAK_SUPERSET_CLIENT_SECRET:-change_me_keycloak_superset_secret}
+      - KEYCLOAK_SUPERSET_CLIENT_SECRET=${KEYCLOAK_SUPERSET_CLIENT_SECRET:?Set KEYCLOAK_SUPERSET_CLIENT_SECRET}
       - KEYCLOAK_OIDC_BASE_URL=${KEYCLOAK_OIDC_BASE_URL:-http://keycloak:8090/realms/odp/protocol/openid-connect}
       - KEYCLOAK_OIDC_DISCOVERY_URL=${KEYCLOAK_OIDC_DISCOVERY_URL:-http://keycloak:8090/realms/odp/.well-known/openid-configuration}
       - KEYCLOAK_OIDC_TOKEN_URL=${KEYCLOAK_OIDC_TOKEN_URL:-http://keycloak:8090/realms/odp/protocol/openid-connect/token}
@@ -761,7 +761,7 @@ services:
     restart: unless-stopped
 
   dremio:
-    image: dremio/dremio-oss:latest
+    image: dremio/dremio-oss:26.0
     container_name: unified-dremio
     hostname: dremio
     ports:
@@ -790,7 +790,7 @@ services:
     restart: unless-stopped
 
   polaris:
-    image: apache/polaris:latest
+    image: apache/polaris:1.0.0-incubating
     container_name: unified-polaris
     ports:
       - "8181:8181"
