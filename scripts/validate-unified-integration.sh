@@ -61,11 +61,18 @@ if command -v git >/dev/null 2>&1; then
   if git remote get-url origin >/dev/null 2>&1; then
     if git fetch origin main --quiet; then
       if git diff --check origin/main...HEAD; then pass "integration branch diff whitespace/conflict check"; else fail "integration branch diff check"; fi
-    if git diff --quiet origin/main...HEAD -- "${COMMON_FILES[@]}"; then
-      fail "expected shared-path integration changes are missing from the branch diff"
-    else
-      pass "all 19 shared paths differ from origin/main"
-    fi
+    for f in "${COMMON_FILES[@]}"; do
+      if git diff --quiet origin/main...HEAD -- "$f"; then
+        fail "shared path is unchanged from origin/main: $f"
+      else
+        diff_status=$?
+        if [[ "$diff_status" -eq 1 ]]; then
+          pass "shared path updated: $f"
+        else
+          fail "could not compare shared path against origin/main: $f"
+        fi
+      fi
+    done
     else
       warn "could not fetch origin/main; branch-wide diff check deferred"
     fi
@@ -112,10 +119,10 @@ for name in files:
 PY
   then pass "YAML syntax for dbt and Docker Compose files"; else fail "YAML syntax/parser check"; fi
 
-  if python3 -m compileall -q shared pipelines scripts src tests 2>/dev/null; then
+  if python3 -m compileall -q airflow dags ops shared pipelines scripts src tests 2>/dev/null; then
     pass "Python source syntax compilation"
   else
-    warn "Python compileall skipped or found issues; inspect the output with python3 -m compileall shared pipelines scripts src tests"
+    warn "Python compileall skipped or found issues; inspect the output with python3 -m compileall airflow dags ops shared pipelines scripts src tests"
   fi
 else
   warn "Python 3 unavailable; TOML/YAML/Python syntax checks deferred"
