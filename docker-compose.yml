@@ -761,7 +761,7 @@ services:
     restart: unless-stopped
 
   dremio:
-    image: dremio/dremio-oss:26.0
+    image: dremio/dremio-oss:26.0.5
     container_name: unified-dremio
     hostname: dremio
     ports:
@@ -790,7 +790,7 @@ services:
     restart: unless-stopped
 
   polaris:
-    image: apache/polaris:1.0.0-incubating
+    image: apache/polaris:latest
     container_name: unified-polaris
     ports:
       - "8181:8181"
