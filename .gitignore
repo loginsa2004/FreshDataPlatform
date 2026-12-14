@@ -1,20 +1,20 @@
-# Environment Variables & Secrets
-# NOTE: Never commit .env files containing real credentials
+# Secrets and local configuration
 .env
-.env_copy
 .env.*
+!.env.example
 !.env.template
 .env.local
 .env.*.local
 .env.*.backup
-.env.production
-.env.staging
 secrets.json
-airflow_secrets.json
 *_secrets.*
 credentials.json
-config.local.*
-tests/sso/artifacts/*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
 
 # Python
 __pycache__/
@@ -23,7 +23,6 @@ __pycache__/
 *.so
 .Python
 build/
-develop-eggs/
 dist/
 downloads/
 eggs/
@@ -34,33 +33,51 @@ parts/
 sdist/
 var/
 wheels/
-pip-wheel-metadata/
-share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
-
-# Virtual Environments
-.venv
+pip-wheel-metadata/
+share/python-wheels/
+.venv/
 venv/
+venv_*/
 ENV/
 env/
-.venv/
 
-# Testing
+# Python quality / tests
 .pytest_cache/
 .tox/
 .coverage
 .coverage.*
-reports/
 htmlcov/
 .hypothesis/
-tests/e2e/evidence/**
-!tests/e2e/evidence/.gitkeep
-!tests/e2e/evidence/README.md
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.ruff_cache/
+reports/
+.tox/
 
-# IDE & Editors
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+dbt/profiles.yml
+dbt/.user.yml
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.venv/
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/pnpm-debug.log*
+frontend/.npm-cache/
+
+# IDEs
 .vscode/
 .idea/
 *.swp
@@ -72,77 +89,52 @@ tests/e2e/evidence/**
 *.sublime-project
 *.sublime-workspace
 
-# macOS
+# OS
 .DS_Store
 .AppleDouble
 .LSOverride
 ._*
-
-# Windows
 Thumbs.db
 ehthumbs.db
+desktop.ini
+*.lnk
 
-# Node.js / Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/.venv/
-frontend/npm-debug.log*
-frontend/yarn-debug.log*
-frontend/yarn-error.log*
-frontend/pnpm-debug.log*
-frontend/.npm-cache/
-
-# Type checking
-.mypy_cache/
-.dmypy.json
-dmypy.json
-.ruff_cache/
-
-# Linting
-.pylintrc.local
-
-# Airflow & Logs
+# Logs and runtime state
 logs/
+log/
+*.log
+*.log.*
 airflow.db
 airflow_secrets.json
+.cache/
+.local/
+.docker/
+docker/data/
+docker/volumes/
+docker-volume/
 
-# Data & Artifacts
-test_parquet_local/
+# Data artifacts (never ignore source schemas/configuration)
 *.parquet
 *.pkl
 *.pickle
 *.joblib
+test_parquet_local/
+tests/e2e/evidence/**
+!tests/e2e/evidence/.gitkeep
+!tests/e2e/evidence/README.md
 
-# Docker
+# Generated application assets
+frontend/node_modules/
+dags/__pycache__/
+scripts/__pycache__/
+shared/__pycache__/
+pipelines/__pycache__/
+.ipynb_checkpoints/
+
+# Local overrides and temporary files
 docker-compose.override.yml
-.docker/
-.dockerignore
-
-# Local development
-.local/
-.cache/
-
-# OS-specific
-.vscode/settings.json
-.vscode/launch.json
-.idea/workspace.xml
-
-# Temporary files
 *.tmp
 *.temp
 *.bak
 *.backup
-*~
-
-# Generated files
-dags/__pycache__
-scripts/__pycache__
-shared/__pycache__
-pipelines/__pycache__
-dbt/target/
-dbt/logs/
-dbt/dbt_packages/
-dbt/.user.yml
-notebooks/*
-
-.claude/*
+*.old
