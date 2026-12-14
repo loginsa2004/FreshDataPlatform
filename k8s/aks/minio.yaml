@@ -22,7 +22,7 @@ spec:
       containers:
         - name: minio
           image: cgr.dev/chainguard/minio:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           securityContext:
             runAsNonRoot: true
             runAsUser: 65532
