@@ -81,3 +81,16 @@ and observability impact. Address reviewer feedback before merge.
 Use the provided issue templates for ordinary defects and feature requests.
 Do not disclose vulnerabilities in public issues; follow `SECURITY.md` for
 private reporting.
+
+
+## Français — Résumé des contributions
+
+Les contributions sont les bienvenues. Créez une branche dédiée, consultez les
+issues existantes, ajoutez les tests et mettez à jour la documentation. Ne
+publiez jamais de secrets, de clés privées ou de données sensibles. Exécutez
+les vérifications adaptées au composant (tests Python, lint, validation des
+schémas et tests dbt sur la cible PostgreSQL ou Dremio concernée). Les commits
+soumis à la politique DCO de FreshDataPlatform doivent inclure une ligne
+`Signed-off-by:`. Pour les vulnérabilités, n'ouvrez pas d'issue publique :
+suivez la procédure privée décrite dans `SECURITY.md`. Les dépendances et
+images tierces doivent faire l'objet d'une vérification de licence et de sécurité.
