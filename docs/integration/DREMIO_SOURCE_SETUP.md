@@ -105,6 +105,12 @@ configured by `AWS_REGION`. Enable path-style access if required by the Dremio
 connector version. Keep the source credentials read-only for dbt model
 execution; use a separate write identity for ingestion.
 
+The Compose bucket initializer uploads the versioned synthetic ArcaP sample
+files to `s3://bronze/arcap_sample/` (customers, products, inventory,
+transactions and analytics summary). Verify the objects in MinIO before
+registering the source. Create a dedicated read-only identity for Dremio; do
+not use the MinIO root account for query execution.
+
 Create/verify the approved bucket and Dremio VDS relations for customer and
 sales data. Do not change dbt from the synthetic PostgreSQL fixture until the
 real source path is tested, field mappings are reconciled and the VDS names
