@@ -233,7 +233,6 @@ services:
       - ./minio/sample-data:/seed:ro
       - ./scripts/minio/init_bronze_bucket.sh:/scripts/init_bronze_bucket.sh:ro
     entrypoint: ["/bin/bash", "/scripts/init_bronze_bucket.sh"]
-      mc ls myminio/bronze/arcap_sample/
 
   warehouse:
     image: postgres:15

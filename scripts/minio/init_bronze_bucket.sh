@@ -20,3 +20,4 @@ mc mb --ignore-existing myminio/bronze
 mc mb --ignore-existing myminio/silver
 mc mb --ignore-existing myminio/gold
 mc cp --recursive /seed/ myminio/bronze/arcap_sample/
+mc ls myminio/bronze/arcap_sample/
