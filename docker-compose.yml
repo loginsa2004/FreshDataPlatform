@@ -226,6 +226,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD}
+      MC_CONFIG_DIR: /tmp/mc
     volumes:
       - ./minio/sample-data:/seed:ro
     entrypoint: ["/bin/sh", "-ec"]
