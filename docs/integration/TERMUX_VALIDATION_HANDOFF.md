@@ -38,7 +38,7 @@ else
 fi
 
 python -m pip install --upgrade pip
-python -m pip install PyYAML pytest boto3 psycopg2-binary
+python -m pip install PyYAML pytest
 
 git status --short
 git branch --show-current
