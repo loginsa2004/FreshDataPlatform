@@ -27,6 +27,8 @@ CREATE TABLE IF NOT EXISTS public.minio_customers_simulation (
     customer_id BIGINT PRIMARY KEY,
     name VARCHAR(201) NOT NULL,
     email VARCHAR(255),
+    phone VARCHAR(32),
+    city VARCHAR(100),
     country VARCHAR(100),
     signup_date TIMESTAMPTZ
 );
@@ -76,12 +78,12 @@ SELECT setval(
 );
 
 INSERT INTO public.minio_customers_simulation
-    (customer_id, name, email, country, signup_date)
+    (customer_id, name, email, phone, city, country, signup_date)
 VALUES
-    (1, 'Asha Rao', 'asha.rao@example.invalid', 'India', '2026-01-01T00:00:00Z'),
-    (2, 'Kiran Das', 'kiran.das@example.invalid', 'India', '2026-01-02T00:00:00Z'),
-    (4, 'Dev Iyer', 'dev.iyer@example.invalid', 'India', '2026-01-04T00:00:00Z'),
-    (6, 'Tara Bose', 'tara.bose@example.invalid', 'India', '2026-01-06T00:00:00Z')
+    (1, 'Asha Rao', 'asha.rao@example.invalid', '+91-9100000001', 'Chennai', 'India', '2026-01-01T00:00:00Z'),
+    (2, 'Kiran Das', 'kiran.das@example.invalid', '+91-9100000002', 'Bengaluru', 'India', '2026-01-02T00:00:00Z'),
+    (4, 'Dev Iyer', 'dev.iyer@example.invalid', '+91-9100000004', 'Chennai', 'India', '2026-01-04T00:00:00Z'),
+    (6, 'Tara Bose', 'tara.bose@example.invalid', '+91-9100000006', 'Kolkata', 'India', '2026-01-06T00:00:00Z')
 ON CONFLICT (customer_id) DO NOTHING;
 
 INSERT INTO public.minio_sales_simulation
