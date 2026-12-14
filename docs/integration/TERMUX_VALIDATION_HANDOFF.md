@@ -56,7 +56,7 @@ Run these on the Windows/Linux machine that owns Docker Desktop/Engine:
 
 1. Copy .env.template to an untracked .env and replace every
    REPLACE_WITH_... value with unique secrets.
-2. Review docker compose --env-file .env config.
+2. Keep PLATFORM_BIND_ADDRESS=127.0.0.1 (secure default); set it to 0.0.0.0 only when intentional LAN access is required and the host firewall is configured. Review docker compose --env-file .env config.
 3. Start services in dependency-aware groups and inspect docker compose ps
    and health/log output.
 4. Register Dremio sources exactly as described in
