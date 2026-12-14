@@ -760,6 +760,7 @@ services:
       - "${ARCAP_POSTGRES_HOST_PORT:-5434}:5432"
     volumes:
       - arcap-postgres-data:/var/lib/postgresql/data
+      - ./postgres/init-unified:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${ARCAP_POSTGRES_USER:?Set ARCAP_POSTGRES_USER} -d ${ARCAP_POSTGRES_DB:-business_db}"]
       interval: 10s
