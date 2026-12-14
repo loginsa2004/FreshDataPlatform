@@ -12,7 +12,6 @@ import os
 import shutil
 from pathlib import Path
 
-import boto3
 
 
 def _enabled(name: str) -> bool:
@@ -46,6 +45,8 @@ def clean_minio() -> None:
     verify_ssl = not os.getenv("MINIO_VERIFY_SSL", "true").strip().lower() in {
         "0", "false", "no"
     }
+    import boto3
+
     s3 = boto3.resource(
         "s3",
         endpoint_url=endpoint,
