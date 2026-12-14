@@ -217,3 +217,19 @@ created the Bronze bucket, uploaded all five imported ArcaP sample files and
 verified each object. The Chainguard images preserve the MinIO S3/Console
 interface needed by the existing MinIO SSO bridge. Their SBOM includes
 AGPL-3.0; legal/license obligations remain a separate review item.
+
+
+### Branch and merge safety checkpoint
+
+- Current integration branch head before this audit append:
+  `96bc739399196519258dfc32ec404a96983e143a` (Termux handoff documentation).
+- FreshDataPlatform `main` remains at
+  `b1b33ae6756b31533cc73be8c413c6b605be6686`.
+- ArcaP `main` remains at
+  `61ae0c5491d6c74affea208b2f8c8ac4be9cd50e`.
+- No open pull request exists for this integration.
+- No final merge was performed.
+
+The latest six-job CI-tested code commit is
+`9c63e3daaf0ce6acff86e439c18d2ca047ccbc73`; subsequent commits update only
+audit and handoff documentation. The integration branch remains isolated.
