@@ -166,3 +166,17 @@ crosswalk is in `DATA_ENGINEERING_AZ_BLUEPRINT_CROSSWALK.md`.
 
 No ArcaP main files, FreshDataPlatform main files, NILA files or COLOSSUS
 Engine files were modified by this audit.
+
+
+## 8. MinIO image availability resolution
+
+The old `minio/minio` and `minio/mc` public images were removed from their
+former publishing channels, and integration CI confirmed the old server image
+could no longer be pulled. The unified Compose and Kubernetes manifests now
+use Chainguard's public `cgr.dev/chainguard/minio:latest` and
+`cgr.dev/chainguard/minio-client:latest` images, preserving the MinIO API and
+Console needed by the existing SSO bridge. Chainguard rebuilds these images
+frequently and publishes SBOM/provenance. The free tier exposes `latest` and
+`latest-dev` tags; Compose/Kubernetes are configured to refresh the images.
+Production promotion should record and approve image digests. The image SBOM
+includes AGPL-3.0, so MinIO license obligations still require review.
