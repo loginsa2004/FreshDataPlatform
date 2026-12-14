@@ -287,7 +287,7 @@ jobs:
           docker run -d --name minio-fixture -p 9000:9000 \
             -e MINIO_ROOT_USER=ciuser \
             -e MINIO_ROOT_PASSWORD=ci-minio-password-12345 \
-            minio/minio:RELEASE.2025-09-07T16-13-09Z server /data --console-address ":9001"
+            cgr.dev/chainguard/minio:latest server /data --console-address ":9001"
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9000/minio/health/ready >/dev/null; then
               exit 0
@@ -302,7 +302,7 @@ jobs:
           docker run --rm --network host \
             --entrypoint /bin/sh \
             -v "$PWD/minio/sample-data:/seed:ro" \
-            minio/mc:RELEASE.2025-08-13T08-35-41Z -ec '
+            cgr.dev/chainguard/minio-client:latest -ec '
               mc alias set myminio http://127.0.0.1:9000 ciuser ci-minio-password-12345
               mc mb --ignore-existing myminio/bronze
               mc cp --recursive /seed/ myminio/bronze/arcap_sample/
