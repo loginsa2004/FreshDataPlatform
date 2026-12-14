@@ -74,3 +74,41 @@ Generate docs with `dbt docs generate` after successful parse/compile and
 serve them using the platform's configured docs service. See
 [Data Ingestion Guide](../docs/INGESTION_GUIDE.md) and
 [Transformation Mapping](TRANSFORMATION_MAPPING.md).
+
+
+## Imported ArcaP model set and prerequisites
+
+The unified project now contains the ArcaP model family alongside the existing
+FreshDataPlatform medallion models. The imported set comprises 20 SQL models,
+six model/source YAML files, and five singular Phase-3 data tests:
+
+- Staging: customer/order normalization plus Elasticsearch logs, events, and
+  metrics; MinIO customer and sales staging.
+- Marts: customer dimensions, orders, MinIO sales, business overview, and
+  platform-health facts.
+- Phase 3: PostgreSQL-vs-MinIO customer comparison, customer 360, data-quality
+  report, all-in-one/detailed/result views, and the associated tests.
+
+### Required source setup — not yet runtime-verified
+
+The imported SQL expects Dremio sources/spaces that are not automatically
+created by dbt:
+
+- `PostgreSQL_BusinessDB` with `public.customers`, `public.orders`, and
+  `public.minio_customers_simulation` for the Phase-3 comparison models.
+- `elasticsearch` with `application_logs._doc`, `user_events._doc`, and
+  `performance_metrics._doc` for the platform-health models.
+- MinIO-backed Dremio source/space configuration for the sales/customer
+  staging family.
+
+The file `../dremio/scripts/setup.sql` creates only the small Dremio `raw`
+customer/order demonstration tables. It does **not** create the external
+PostgreSQL or Elasticsearch sources above. In addition, `stg_minio_sales.sql`
+currently emits a zero-row placeholder and `phase3_stg_minio_customers.sql`
+expects a simulation table; those are known data-readiness gaps, not passing
+production data pipelines.
+
+Do not run the imported models against production data until these sources,
+permissions, and schemas are provisioned and verified. Run dbt parse/compile
+for each adapter first, then execute the five Phase-3 tests against controlled
+sample fixtures. A successful parse alone does not establish data correctness.
