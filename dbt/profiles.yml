@@ -5,8 +5,8 @@ unified_data_engineering:
       type: postgres
       host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
       port: "{{ env_var('WAREHOUSE_PORT', '5433') | int }}"
-      user: "{{ env_var('WAREHOUSE_USER') }}"
-      pass: "{{ env_var('WAREHOUSE_PASSWORD') }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'UNCONFIGURED') }}"
+      pass: "{{ env_var('WAREHOUSE_PASSWORD', 'UNCONFIGURED') }}"
       dbname: "{{ env_var('WAREHOUSE_DB', 'odp_dw') }}"
       schema: "{{ env_var('DBT_SCHEMA', 'dbt') }}"
       threads: 4
