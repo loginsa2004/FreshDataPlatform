@@ -75,9 +75,11 @@ def clean_local_data() -> None:
         return
 
     project_root = Path(__file__).resolve().parents[2]
-    data_dir = (project_root / "data").resolve()
-    expected = (project_root / "data").resolve()
-    if data_dir != expected or data_dir == project_root or data_dir.parent != project_root:
+    data_path = project_root / "data"
+    if data_path.is_symlink():
+        raise RuntimeError("Refusing to clean data/: the path is a symbolic link.")
+    data_dir = data_path.resolve()
+    if data_dir != data_path or data_dir == project_root or data_dir.parent != project_root:
         raise RuntimeError("Local cleanup path safety check failed.")
 
     if not data_dir.exists():
