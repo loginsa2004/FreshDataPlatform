@@ -392,3 +392,19 @@ Important:
 - kind mode uses a host-mounted repo path so DAG/code changes are visible without rebuilding every time.
 - AKS mode bakes DAG/project code into the Airflow image.
 - Database/object-store state is ephemeral in this first iteration (pods use `emptyDir`).
+
+
+## ArcaP capability coverage and deployment boundary
+
+The ArcaP source also documents Kubernetes workloads for Dremio, OpenMetadata,
+Qdrant, Chat UI, RAG API, Ollama, and embedding services. The historical ArcaP
+instructions use the `arcap` namespace and local image names; these values are
+not assumed to match this repository's namespace, image registry, secrets, or
+storage classes. Before applying any ArcaP workload, reconcile it with the
+unified manifests, namespaces, service accounts, PVCs, ingress, resource limits,
+network policies, and external secret management.
+
+Do not apply historical manifests blindly: replace placeholder credentials,
+confirm image availability and architecture, and validate the complete Kustomize
+build before deployment. This section records component coverage, not a claim
+that the combined Kubernetes deployment has been tested.
