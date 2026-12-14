@@ -24,8 +24,14 @@ in their existing directories until their SQL has been verified on each target.
 ## Adapter and profile configuration
 
 Install the adapter matching the target warehouse:
-- PostgreSQL: `dbt-postgres`
-- Dremio: `dbt-dremio`
+- PostgreSQL: `dbt-postgres` with its compatible dbt-core release.
+- Dremio Software: `dbt-core 1.11.x` with `dbt-dremio 1.11.x`
+  (the Dremio extra in `pyproject.toml` pins this supported minor line).
+
+The Dremio adapter is not compatible with arbitrary dbt-core releases. Keep
+its adapter/core pair aligned; CI separately installs the Dremio 1.11 adapter
+pair and parses the Dremio target. Dremio profile keys and version support are
+documented by the [Dremio dbt adapter guide](https://docs.dremio.com/current/data-products/deploy-with-dbt/).
 
 Configure a local, untracked `profiles.yml` for profile
 `unified_data_engineering` with a PostgreSQL output and a Dremio output.
@@ -49,12 +55,13 @@ docker compose up -d warehouse
 
 ## Dremio verification
 
-With Dremio running and a Dremio profile output configured:
+With Dremio running and a Dremio profile output configured (and after
+registering the sources in `../docs/integration/DREMIO_SOURCE_SETUP.md`):
 
 ```bash
-dbt debug --project-dir dbt --profiles-dir dbt
+dbt debug --project-dir dbt --profiles-dir dbt --target dremio
 dbt deps --project-dir dbt --profiles-dir dbt
-dbt parse --project-dir dbt --profiles-dir dbt
+dbt parse --project-dir dbt --profiles-dir dbt --target dremio
 dbt compile --project-dir dbt --profiles-dir dbt --target dremio
 ```
 
@@ -94,19 +101,23 @@ six model/source YAML files, and five singular Phase-3 data tests:
 The imported SQL expects Dremio sources/spaces that are not automatically
 created by dbt:
 
-- `PostgreSQL_BusinessDB` with `public.customers`, `public.orders`, and
-  `public.minio_customers_simulation` for the Phase-3 comparison models.
+- `PostgreSQL_BusinessDB` with `public.customers`, `public.orders`,
+  `public.minio_customers_simulation`, and `public.minio_sales_simulation`.
+  The unified `postgres/init-unified/01-business-demo.sql` creates synthetic
+  development fixtures for these tables on a fresh ArcaP PostgreSQL volume.
 - `elasticsearch` with `application_logs._doc`, `user_events._doc`, and
   `performance_metrics._doc` for the platform-health models.
-- MinIO-backed Dremio source/space configuration for the sales/customer
-  staging family.
+- A real MinIO-backed Dremio source/VDS is still required for physical
+  object-store ingestion. The current `stg_minio_sales.sql` reads the
+  PostgreSQL-backed synthetic `minio_sales_simulation` fixture so the model
+  family is no longer a zero-row placeholder; this is not production MinIO
+  ingestion.
 
 The file `../dremio/scripts/setup.sql` creates only the small Dremio `raw`
 customer/order demonstration tables. It does **not** create the external
-PostgreSQL or Elasticsearch sources above. In addition, `stg_minio_sales.sql`
-currently emits a zero-row placeholder and `phase3_stg_minio_customers.sql`
-expects a simulation table; those are known data-readiness gaps, not passing
-production data pipelines.
+PostgreSQL or Elasticsearch Dremio sources above. The PostgreSQL init script
+runs only on an empty data volume; existing volumes require a reviewed
+migration and must not be deleted to force initialization.
 
 Do not run the imported models against production data until these sources,
 permissions, and schemas are provisioned and verified. Run dbt parse/compile
