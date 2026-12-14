@@ -161,3 +161,33 @@ jobs:
           WAREHOUSE_DB: ci
           DBT_SCHEMA: ci
 
+
+  dbt-dremio-validation:
+    name: Dremio adapter compatibility and profile parse
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install compatible Dremio adapter pair
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "dbt-core==1.11.17" "dbt-dremio==1.11.0"
+
+      - name: Install dbt packages
+        run: dbt deps --project-dir dbt --profiles-dir dbt
+
+      - name: Parse Dremio target profile and project
+        run: dbt parse --project-dir dbt --profiles-dir dbt --target dremio
+        env:
+          DREMIO_USER: ci
+          DREMIO_PASSWORD: ci
+          DREMIO_HOST: localhost
+          DREMIO_PORT: "9047"
+          DREMIO_SPACE: dev
+          DREMIO_SPACE_FOLDER: no_schema
