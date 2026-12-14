@@ -383,7 +383,7 @@ psql-arcap: ## Open a shell in the ArcaP business PostgreSQL database
 	docker compose exec arcap-postgres sh -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
 
 psql-count-arcap: ## Show sample customer/order counts (requires setup.sql to have been run)
-	docker compose exec arcap-postgres sh -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT table_name FROM information_schema.tables WHERE table_schema = '\''public'\'' ORDER BY table_name;"'
+	docker compose exec arcap-postgres sh -lc 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT '''customers''' AS table_name, COUNT(*) FROM customers UNION ALL SELECT '''orders''', COUNT(*) FROM orders;"'
 
 check: ## Check local tooling and integration validation helper
 	@command -v docker >/dev/null && docker --version || true
