@@ -158,35 +158,35 @@ The Library contains `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.
 
 ### CI evidence
 
-The dedicated GitHub Actions workflow `Unified Integration CI` passed on code
-commit `4303d808c6cbbdecfebf72b28381cb5f1aa4c813`; all five jobs completed
-successfully. Documentation-only commits were subsequently added to the same
-integration branch.
-
-Verified gates:
+The latest fully successful six-job `Unified Integration CI` run completed on
+commit `5ca223d9433d0cec11186e1e333504b1e5de8b46`. It verified:
 - Python compile across `airflow/`, `dags/`, `ops/`, `pipelines/`,
   `shared/`, `scripts/`, `src/` and `tests/`.
-- TOML/YAML parsing (66 YAML files at run time), shell syntax and focused
-  cleanup/credential safety regression tests.
-- Docker Compose configuration model validation.
+- TOML/YAML parsing, shell syntax, focused cleanup/credential safety tests,
+  Docker Compose configuration and loopback-only host-port binding.
 - PostgreSQL dbt dependency installation and profile/project parse.
-- Dremio adapter compatibility using `dbt-core 1.11.17` and
-  `dbt-dremio 1.11.0`, plus Dremio-target project/profile parse.
-- PostgreSQL 16 fixture bootstrap executed twice, with row-count assertions
-  for customers/orders/simulated MinIO customer/sales relations and a
-  referential-integrity assertion.
-- Canonical 19 shared paths verified to exist and differ from FreshDataPlatform
-  main.
+- Dremio adapter compatibility with `dbt-core 1.11.17` and
+  `dbt-dremio 1.11.0`, plus Dremio-target parse.
+- PostgreSQL 16 fixture initialization twice, with row-count and
+  referential-integrity assertions.
+- Chainguard MinIO server/client startup, Bronze bucket creation, upload of all
+  five imported ArcaP sample files and object-level verification.
 
-This is source/configuration and PostgreSQL fixture CI evidence. It does not
-prove live Compose services, Dremio source registration or model execution,
-real Airbyte sync, physical MinIO/Elasticsearch ingestion, Kubernetes
-deployment, backup/restore, production security or customer acceptance.
+The MinIO server/client digests captured during that successful run were
+subsequently pinned in Compose and Kubernetes manifests. A follow-up workflow
+for the exact digest-pinned references is pending; those digests are the same
+images exercised by the successful run.
+
+This is source/configuration and local fixture evidence, not a whole-platform
+runtime PASS. Live Dremio source registration/model execution, real Airbyte
+sync, production MinIO ingestion, Elasticsearch source/index readiness,
+Kubernetes rollout, backup/restore, production security and customer
+acceptance remain unverified.
 
 ### Remaining blockers before Termux hand-off
 
-1. CI is green for the code commit above; rerun the same workflow if any further
-   source/configuration code changes are made before the Termux hand-off.
+1. Confirm the digest-pinned follow-up CI run completes successfully. If any further
+   source/configuration code changes are made, rerun the workflow before hand-off.
 2. Register Dremio PostgreSQL and Elasticsearch sources and verify actual
    relations/index mappings on a Docker-capable host.
 3. Run both dbt targets against their intended sources; current CI covers
