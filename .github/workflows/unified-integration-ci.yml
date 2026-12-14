@@ -284,7 +284,11 @@ jobs:
 
       - name: Start isolated MinIO test container
         run: |
-          docker run -d --name minio-fixture -p 9000:9000 \
+          docker pull cgr.dev/chainguard/minio:latest
+          docker pull cgr.dev/chainguard/minio-client:latest
+          docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio:latest
+          docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio-client:latest
+          docker run -d --name minio-fixture -p 9000:9000 --tmpfs /data:uid=65532,gid=65532 \
             -e MINIO_ROOT_USER=ciuser \
             -e MINIO_ROOT_PASSWORD=ci-minio-password-12345 \
             cgr.dev/chainguard/minio:latest server /data --console-address ":9001"
@@ -300,6 +304,7 @@ jobs:
       - name: Upload and verify ArcaP sample objects
         run: |
           docker run --rm --network host \
+            -e MC_CONFIG_DIR=/tmp/mc \
             --entrypoint /bin/sh \
             -v "$PWD/minio/sample-data:/seed:ro" \
             cgr.dev/chainguard/minio-client:latest -ec '
