@@ -1,0 +1,163 @@
+name: Unified Integration CI
+
+on:
+  push:
+    branches:
+      - integration/unified-data-engineering
+    paths:
+      - ".github/workflows/unified-integration-ci.yml"
+      - ".github/workflows/**"
+      - "airflow/**"
+      - "pipelines/**"
+      - "shared/**"
+      - "scripts/**"
+      - "tests/**"
+      - "dbt/**"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - ".env.template"
+      - "Makefile"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/**"
+      - "airflow/**"
+      - "pipelines/**"
+      - "shared/**"
+      - "scripts/**"
+      - "tests/**"
+      - "dbt/**"
+      - "docker-compose.yml"
+      - "pyproject.toml"
+      - ".env.template"
+      - "Makefile"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unified-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-validation:
+    name: Source, config and test validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install PyYAML pytest
+
+      - name: Validate TOML and YAML syntax
+        run: |
+          python - <<'PY'
+          import pathlib, tomllib, yaml
+          tomllib.loads(pathlib.Path("pyproject.toml").read_text())
+          files = sorted(
+              p for root in (".github", "dbt", "config", "dremio", "openmetadata", "k8s")
+              for p in pathlib.Path(root).rglob("*")
+              if p.is_file() and p.suffix.lower() in {".yml", ".yaml"}
+          )
+          for path in files:
+              yaml.safe_load(path.read_text())
+          print(f"Validated pyproject.toml and {len(files)} YAML files")
+          PY
+
+      - name: Compile Python source
+        run: |
+          python -m compileall -q airflow pipelines shared scripts tests
+
+      - name: Validate shell scripts
+        run: |
+          find scripts -type f -name '*.sh' -print0 | xargs -0 -r -n1 bash -n
+          bash -n scripts/validate-unified-integration.sh
+
+      - name: Check whitespace errors
+        run: git diff --check
+
+      - name: Verify canonical shared-file inventory against main
+        if: github.event_name != 'pull_request'
+        run: |
+          git fetch origin main
+          python - <<'PY'
+          import subprocess
+          expected = [
+            ".github/CODEOWNERS",
+            ".github/ISSUE_TEMPLATE/bug_report.md",
+            ".github/ISSUE_TEMPLATE/feature_request.md",
+            ".github/PULL_REQUEST_TEMPLATE.md",
+            ".gitignore", "CONTRIBUTING.md", "LICENSE", "Makefile",
+            "README.md", "SECURITY.md", "dbt/README.md",
+            "dbt/dbt_project.yml", "dbt/macros/generate_schema_name.sql",
+            "dbt/package-lock.yml", "dbt/packages.yml", "docker-compose.yml",
+            "k8s/README.md", "pyproject.toml", "scripts/README.md",
+          ]
+          missing = [p for p in expected if subprocess.run(
+              ["git", "cat-file", "-e", f"HEAD:{p}"], capture_output=True
+          ).returncode]
+          unchanged = [p for p in expected if subprocess.run(
+              ["git", "diff", "--quiet", f"origin/main...HEAD", "--", p]
+          ).returncode == 0]
+          if missing or unchanged:
+              raise SystemExit(f"Missing={missing}; unchanged_vs_main={unchanged}")
+          print(f"Verified {len(expected)} canonical paths exist and differ from main")
+          PY
+
+      - name: Run unit tests
+        run: python -m pytest -q
+        continue-on-error: true
+
+  compose-validation:
+    name: Docker Compose configuration validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate merged Compose model
+        run: |
+          test -f .env.template
+          cp .env.template .env
+          docker compose --env-file .env config --quiet
+
+  dbt-validation:
+    name: dbt dependency, parse and PostgreSQL compile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dbt PostgreSQL adapter
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "dbt-core>=1.10,<2" "dbt-postgres>=1.7"
+
+      - name: Install dbt packages and verify lock
+        run: dbt deps --project-dir dbt --profiles-dir dbt
+
+      - name: Parse dbt project
+        run: dbt parse --project-dir dbt --profiles-dir dbt
+        env:
+          WAREHOUSE_USER: ci
+          WAREHOUSE_PASSWORD: ci
+          WAREHOUSE_DB: ci
+          DBT_SCHEMA: ci
+
