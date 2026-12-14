@@ -1,3 +1,17 @@
-* @karelgo/devops @karelgo/data-platform
-/.github/ @karelgo/devops
+# Unified Data Engineering Platform — ownership
+# Preserve the existing FreshDataPlatform and ArcaP maintainer ownership.
+* @karelgo/devops @karelgo/data-platform @Monsau
+/.github/ @karelgo/devops @Monsau
+/docs/ @karelgo/data-platform @Monsau
 /docs/cicd/ @karelgo/devops
+/dbt/ @karelgo/data-platform @Monsau
+/docker-compose*.yml @karelgo/devops @Monsau
+/Makefile @karelgo/devops @karelgo/data-platform @Monsau
+/airflow/ @karelgo/data-platform
+/pipelines/ @karelgo/data-platform
+/shared/ @karelgo/data-platform
+/ai-services/ @Monsau
+/ai-agent-interface/ @Monsau
+/openmetadata/ @Monsau @karelgo/data-platform
+/SECURITY.md @karelgo/devops @Monsau
+/LICENSE @karelgo/devops @Monsau
