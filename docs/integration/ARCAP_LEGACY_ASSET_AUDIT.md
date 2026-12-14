@@ -180,3 +180,14 @@ frequently and publishes SBOM/provenance. The free tier exposes `latest` and
 `latest-dev` tags; Compose/Kubernetes are configured to refresh the images.
 Production promotion should record and approve image digests. The image SBOM
 includes AGPL-3.0, so MinIO license obligations still require review.
+
+
+### Maintained MinIO image pin
+
+- Server: `cgr.dev/chainguard/minio@sha256:9e0fad30710a7b9d362aeb2f730cf6b431906dd1a67ed8f21b092af81f3f1513`
+- Client: `cgr.dev/chainguard/minio-client@sha256:83dc28c5f83874025e4343d33d228ed0a2f0c45346f6b0168bffb6ed35d68e67`
+
+These digests were obtained from the successful public-image pull in GitHub Actions.
+CI now compares the current public `latest` digests against the reviewed pins
+and fails if they move, requiring an explicit SBOM/provenance review and pin
+update rather than silently accepting a new image.
