@@ -17,7 +17,7 @@ spec:
       containers:
         - name: mc
           image: cgr.dev/chainguard/minio-client:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           env:
             - name: MINIO_ROOT_USER
               valueFrom:
