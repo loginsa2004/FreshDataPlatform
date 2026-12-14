@@ -61,6 +61,11 @@ if command -v git >/dev/null 2>&1; then
   if git remote get-url origin >/dev/null 2>&1; then
     if git fetch origin main --quiet; then
       if git diff --check origin/main...HEAD; then pass "integration branch diff whitespace/conflict check"; else fail "integration branch diff check"; fi
+    if git diff --quiet origin/main...HEAD -- "${COMMON_FILES[@]}"; then
+      fail "expected shared-path integration changes are missing from the branch diff"
+    else
+      pass "all 19 shared paths differ from origin/main"
+    fi
     else
       warn "could not fetch origin/main; branch-wide diff check deferred"
     fi
@@ -120,6 +125,27 @@ if command -v make >/dev/null 2>&1; then
   if make -n help >/dev/null; then pass "Makefile parse/help dry-run"; else fail "Makefile parse"; fi
 else
   warn "make unavailable; Makefile validation deferred"
+fi
+
+if command -v python3 >/dev/null 2>&1; then
+  if python3 -m pip check >/dev/null 2>&1; then pass "installed Python dependency consistency"; else warn "pip check unavailable or installed environment has dependency conflicts"; fi
+  if python3 -m pytest --version >/dev/null 2>&1; then
+    if python3 -m pytest tests/unit -q; then pass "Python unit test suite"; else fail "Python unit test suite"; fi
+  else
+    warn "pytest unavailable; Python unit tests deferred"
+  fi
+fi
+
+if command -v ruff >/dev/null 2>&1; then
+  if ruff check shared pipelines scripts tests; then pass "Ruff static analysis"; else fail "Ruff static analysis"; fi
+else
+  warn "Ruff unavailable; static lint deferred"
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  if gitleaks detect --no-git --source . --redact; then pass "Gitleaks working-tree secret scan"; else fail "Gitleaks secret scan"; fi
+else
+  warn "Gitleaks unavailable; secret scan deferred"
 fi
 
 if [[ -f .env ]]; then
