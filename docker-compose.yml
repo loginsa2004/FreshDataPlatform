@@ -166,6 +166,7 @@ services:
 
   minio:
     image: cgr.dev/chainguard/minio:latest
+    pull_policy: always
     container_name: open-data-platform-minio
     depends_on:
       - keycloak
@@ -221,6 +222,7 @@ services:
 
   create-buckets:
     image: cgr.dev/chainguard/minio-client:latest
+    pull_policy: always
     depends_on:
       - minio
     environment:
