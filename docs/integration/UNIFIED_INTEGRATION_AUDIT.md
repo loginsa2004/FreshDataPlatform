@@ -206,3 +206,16 @@ deployment, backup/restore, production security or customer acceptance.
 The integration branch remains the only write target. FreshDataPlatform main,
 ArcaP main, NILA and COLOSSUS Engine remain untouched. No PR or final merge
 has been created.
+
+
+### MinIO image availability and supply-chain correction
+
+The old community image pull failed in GitHub Actions. The Compose and
+Kubernetes manifests now use the maintained Chainguard MinIO server/client
+images, pinned to the digests recorded in
+`docs/integration/ARCAP_LEGACY_ASSET_AUDIT.md`. CI verified that the current
+public tags matched the reviewed digests, started the server as UID 65532,
+created the Bronze bucket, uploaded all five imported ArcaP sample files and
+verified each object. The Chainguard images preserve the MinIO S3/Console
+interface needed by the existing MinIO SSO bridge. Their SBOM includes
+AGPL-3.0; legal/license obligations remain a separate review item.
