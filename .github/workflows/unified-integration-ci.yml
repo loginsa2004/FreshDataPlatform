@@ -72,7 +72,7 @@ jobs:
               if p.is_file() and p.suffix.lower() in {".yml", ".yaml"}
           )
           for path in files:
-              yaml.safe_load(path.read_text())
+              list(yaml.safe_load_all(path.read_text()))
           print(f"Validated pyproject.toml and {len(files)} YAML files")
           PY
 
