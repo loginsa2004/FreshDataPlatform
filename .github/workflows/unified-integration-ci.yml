@@ -305,7 +305,7 @@ jobs:
         run: |
           docker run --rm --network host \
             -e MC_CONFIG_DIR=/tmp/mc \
-            --entrypoint /bin/sh \
+            --entrypoint /bin/bash \
             -v "$PWD/minio/sample-data:/seed:ro" \
             cgr.dev/chainguard/minio-client:latest -ec '
               mc alias set myminio http://127.0.0.1:9000 ciuser ci-minio-password-12345
