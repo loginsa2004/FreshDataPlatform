@@ -16,8 +16,8 @@ unified_data_engineering:
       type: dremio
       host: "{{ env_var('DREMIO_HOST', 'localhost') }}"
       port: "{{ env_var('DREMIO_PORT', '9047') | int }}"
-      user: "{{ env_var('DREMIO_USER') }}"
-      password: "{{ env_var('DREMIO_PASSWORD') }}"
+      user: "{{ env_var('DREMIO_USER', 'UNCONFIGURED') }}"
+      password: "{{ env_var('DREMIO_PASSWORD', 'UNCONFIGURED') }}"
       database: "{{ env_var('DREMIO_DATABASE', 'dremio') }}"
       schema: "{{ env_var('DREMIO_SCHEMA', 'dev') }}"
       threads: 4
