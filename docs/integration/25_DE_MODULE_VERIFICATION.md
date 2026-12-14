@@ -66,13 +66,23 @@ The module names and IDs below reproduce the exact DE-001 through DE-025 list in
 ## CI evidence and merge gate
 
 The GitHub Actions workflow `Unified Integration CI` passed on commit
-`aae058a91fee67dffcf6f191f7be447a445342bb` for:
-- Python compile and shell syntax checks;
-- TOML/YAML parsing (including multi-document Kubernetes YAML);
+`4303d808c6cbbdecfebf72b28381cb5f1aa4c813` with all five jobs successful:
+- Python compile across `airflow/`, `dags/`, `ops/`, `pipelines/`,
+  `shared/`, `scripts/`, `src/` and `tests/`;
+- TOML/YAML parsing (66 YAML files at the time of the run), shell syntax and
+  focused cleanup/credential safety regression tests;
 - Docker Compose model validation;
-- dbt dependency installation and project parse;
+- PostgreSQL dbt dependency installation and profile/project parse;
+- Dremio `dbt-core 1.11.17` + `dbt-dremio 1.11.0` compatibility and target parse;
+- PostgreSQL 16 execution of the synthetic source bootstrap twice, followed by
+  assertions for all four fixture row counts and customer/order referential
+  integrity;
 - canonical 19-path branch-difference check.
 
-This is not a live platform PASS. It does not prove running containers, Dremio source registration, real Airbyte sync, physical MinIO/Elasticsearch data, Dremio dbt execution, Kubernetes rollout, security hardening, backup/restore or customer acceptance.
+This is stronger source/configuration and PostgreSQL fixture evidence, but it
+is not a live whole-platform PASS. It does not prove running Compose services,
+manual Dremio source registration, real Airbyte sync, physical MinIO or
+Elasticsearch data, Dremio dbt execution, Kubernetes rollout, backup/restore
+or customer acceptance.
 
 **No module is PASS. No PR or final merge is authorized by this report.** Continue on this integration branch only; keep both source `main` branches unchanged and keep NILA/COLOSSUS Engine untouched.
