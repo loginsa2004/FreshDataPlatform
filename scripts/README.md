@@ -430,3 +430,25 @@ For current unified operations, use the root Makefile targets such as
 `make platform-status`, `make platform-logs`, and the `make arcap-dbt-*`
 targets. All logs, exported configs, and issue attachments must be scrubbed
 of credentials, tokens, private keys, and personal data.
+
+
+## Unified integration validation
+
+Run the local validation gate from the repository root on the integration branch:
+
+```bash
+bash scripts/validate-unified-integration.sh
+```
+
+The script checks the 19 canonical shared paths, Python/TOML/YAML syntax,
+Makefile parsing, branch diff whitespace, environment-template placeholders,
+Docker Compose configuration when Docker Compose v2 is installed, and dbt
+package resolution/project parsing when dbt is installed. It reports unavailable
+local tools as WAIT rather than claiming a pass. A zero exit code means all
+checks executed by that environment passed; it does not replace live service
+health, adapter-specific dbt runs, data-quality tests, or security review.
+
+Before starting services, copy `.env.template` to `.env` and replace every
+`REPLACE_WITH_...` value with a unique secret. Generate an Airflow Fernet key
+with Python's `cryptography.fernet.Fernet.generate_key()`. Never commit the
+populated `.env` file.
