@@ -6,7 +6,6 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import psycopg2
 
 
 def _required_env(name: str) -> str:
@@ -20,12 +19,16 @@ def main() -> int:
     sql_path = Path(__file__).resolve().parent / "init_warehouse_security.sql"
     sql = sql_path.read_text(encoding="utf-8")
 
+    user = _required_env("WAREHOUSE_USER")
+    password = _required_env("WAREHOUSE_PASSWORD")
+    import psycopg2
+
     conn = psycopg2.connect(
         host=os.getenv("WAREHOUSE_HOST", "localhost"),
         port=int(os.getenv("WAREHOUSE_PORT", "5433")),
         dbname=os.getenv("WAREHOUSE_DB", "open_data_platform_dw"),
-        user=_required_env("WAREHOUSE_USER"),
-        password=_required_env("WAREHOUSE_PASSWORD"),
+        user=user,
+        password=password,
         connect_timeout=10,
     )
 
