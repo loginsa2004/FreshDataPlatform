@@ -26,25 +26,25 @@ Source repositories:
 
 | Path | Current finding | Required resolution | Status |
 |---|---|---|---|
-| `.github/CODEOWNERS` | Different owners and path coverage | Consolidate ownership only after confirming maintainers and directory ownership | REVIEW |
-| `.github/ISSUE_TEMPLATE/bug_report.md` | Different fields and diagnostic detail | One template retaining both projects' useful diagnostics | REVIEW |
-| `.github/ISSUE_TEMPLATE/feature_request.md` | Different proposal fields | One common template retaining impact, alternatives and acceptance criteria | REVIEW |
-| `.github/PULL_REQUEST_TEMPLATE.md` | Different checklists | One template covering tests, risk, rollback, security and observability | REVIEW |
-| `.gitignore` | Both contain distinct generated paths and secret exclusions | Union rules; verify negations and no generated/source data accidentally hidden | REVIEW |
-| `CONTRIBUTING.md` | Fresh requires DCO and license triage; ArcaP has additional contribution workflow | Consolidate contribution process without dropping DCO or upstream license obligations | REVIEW |
-| `LICENSE` | MIT texts identify different copyright holders (2026 Karel Goense; 2025 Mustapha Fonsau) | Preserve both notices and MIT terms; legal attribution review before final form | BLOCKED-LEGAL-REVIEW |
-| `Makefile` | Different command sets; ArcaP contains destructive `clean` behavior and demo credential echoes | Build one command interface; remove unsafe credential echoes and guard destructive operations | REVIEW |
-| `README.md` | Different product descriptions, services and claims | Write one evidence-backed platform README; do not retain unverified production-ready claims | REVIEW |
-| `SECURITY.md` | Fresh has detailed runtime secret controls; ArcaP has private vulnerability reporting and default-credential warnings | One policy retaining both sets of security requirements and verified contact route | REVIEW |
-| `dbt/README.md` | Different adapter assumptions (Postgres/Fresh vs Dremio/ArcaP) | Document the unified multi-target execution model after adapter validation | REVIEW |
-| `dbt/dbt_project.yml` | Different project names/profiles and model layouts | One dbt project only after proving model compatibility and target-specific configuration | BLOCKED-ARCHITECTURE |
-| `dbt/macros/generate_schema_name.sql` | Logic is functionally equivalent; Fresh includes explanatory comments | Keep one macro with tested schema behavior for both target adapters | REVIEW |
-| `dbt/package-lock.yml` | Lock entries differ; Fresh locks dbt_utils 1.3.3, ArcaP 1.3.0 | Regenerate from the final packages manifest using dbt; never hand-edit the generated hash | BLOCKED-REGENERATION |
-| `dbt/packages.yml` | Same dependency, different versions (1.3.3 vs 1.3.0) | Resolve compatible version against both model sets, then keep one manifest | REVIEW |
-| `docker-compose.yml` | Different service stacks; ArcaP file includes hardcoded credentials and overlaps Airflow/Postgres/MinIO services | Compose one service graph, reconcile ports/networks/volumes/healthchecks, move secrets to environment/secret sources | BLOCKED-SECURITY-AND-TOPOLOGY |
-| `k8s/README.md` | Different deployment scope and instructions | One deployment guide based on actual retained manifests and validated commands | REVIEW |
-| `pyproject.toml` | Python floor differs (Fresh >=3.9, ArcaP >=3.11); dependency and entry-point sets differ | Inspect source compatibility and combine extras/tooling without dropping either runtime | BLOCKED-COMPATIBILITY |
-| `scripts/README.md` | Different script inventories and usage | Consolidate after script inventory, path and command validation | REVIEW |
+| `.github/CODEOWNERS` | Consolidated FreshDataPlatform and ArcaP owners/path coverage | Verify GitHub owner resolution and review rules | IMPLEMENTED — VALIDATION PENDING |
+| `.github/ISSUE_TEMPLATE/bug_report.md` | Consolidated impact, environment, component and sanitized evidence fields | Validate GitHub issue-template rendering | IMPLEMENTED — VALIDATION PENDING |
+| `.github/ISSUE_TEMPLATE/feature_request.md` | Consolidated motivation, components, trade-offs and acceptance criteria | Validate GitHub issue-template rendering | IMPLEMENTED — VALIDATION PENDING |
+| `.github/PULL_REQUEST_TEMPLATE.md` | Unified summary, tests, DCO, license, security, rollback and observability checklist | Validate GitHub PR template rendering | IMPLEMENTED — VALIDATION PENDING |
+| `.gitignore` | Secret, Python, dbt, frontend, runtime, OS and generated-artifact rules consolidated | Verify negations and ensure source/data are not accidentally ignored | IMPLEMENTED — VALIDATION PENDING |
+| `CONTRIBUTING.md` | Consolidated contribution/testing/DCO/license workflow; French guidance retained | Verify commands and DCO applicability with maintainers | IMPLEMENTED — VALIDATION PENDING |
+| `LICENSE` | One MIT text preserves both 2026 Karel Goense and 2025 Mustapha Fonsau notices | Legal attribution review before final approval | IMPLEMENTED — LEGAL REVIEW PENDING |
+| `Makefile` | Fresh targets retained; safe ArcaP deploy/status/logs/dbt aliases added; credential-echo and destructive table-drop targets excluded | Validate Makefile parsing and every referenced command/path | IMPLEMENTED — VALIDATION PENDING |
+| `README.md` | Fresh README retained with ArcaP component coverage and explicit non-readiness caveat | Verify component links and capability statements against integrated source | IMPLEMENTED — VALIDATION PENDING |
+| `SECURITY.md` | Consolidated private reporting, secret hygiene, runtime hardening and component guidance | Verify reporting route and controls with maintainers | IMPLEMENTED — VALIDATION PENDING |
+| `dbt/README.md` | Unified PostgreSQL/Dremio target instructions and both model family conventions documented | Run dbt parse/deps/compile/test for each target | IMPLEMENTED — DBT VALIDATION PENDING |
+| `dbt/dbt_project.yml` | Unified project name; bronze/silver/gold and staging/intermediate/marts configs retained, including Dremio spaces | Validate all model paths/config keys and both adapters | IMPLEMENTED — DBT VALIDATION PENDING |
+| `dbt/macros/generate_schema_name.sql` | One equivalent schema naming macro retained with unified layer documentation | Test schema behavior on PostgreSQL and Dremio | IMPLEMENTED — DBT VALIDATION PENDING |
+| `dbt/package-lock.yml` | Fresh's dbt_utils 1.3.3 lock entry retained to match unified packages.yml; hash not regenerated in this session | Run dbt deps and confirm generated lock/hash before PASS | IMPLEMENTED — REGENERATION REQUIRED |
+| `dbt/packages.yml` | One dbt_utils 1.3.3 manifest selected (newer existing Fresh pin) | Confirm compatibility by dbt deps and both target compiles | IMPLEMENTED — DBT VALIDATION PENDING |
+| `docker-compose.yml` | Fresh graph retained; Dremio, Polaris, ArcaP Postgres and OpenMetadata/MySQL/Elasticsearch added; Fresh Airflow/MinIO reused; credentials moved to required env vars | Run docker compose config and service/port/volume/health checks; pin mutable images | IMPLEMENTED — COMPOSE VALIDATION PENDING |
+| `k8s/README.md` | Fresh deployment guide retained with ArcaP workload boundary and security prerequisites | Validate against the final integrated manifests after unique-module integration | IMPLEMENTED — DOCUMENTATION VALIDATION PENDING |
+| `pyproject.toml` | Fresh base Python floor >=3.9 retained; ArcaP Dremio adapter extra scoped to Python >=3.11; dependency extras combined | Resolve dependency matrix on Python 3.9 and 3.11+; verify package discovery | IMPLEMENTED — RESOLUTION PENDING |
+| `scripts/README.md` | Fresh script layout retained with ArcaP service/security operations guidance | Verify documented script paths and commands against integrated source | IMPLEMENTED — VALIDATION PENDING |
 
 ## Verified technical blockers discovered so far
 
@@ -68,3 +68,16 @@ Source repositories:
 ## Current completion rule
 
 A path is not PASS merely because a combined file was written. It becomes PASS only after its references and applicable validation gates succeed. The final merge remains blocked until all 19 paths are PASS or have an explicitly documented, user-approved exception.
+
+
+## Implementation checkpoint — 2026-12-14
+
+The 19 shared-path files have now received a single-file integration resolution on this branch. The following supporting files were also updated because the unified dbt project/profile and Compose environment require them:
+- `dbt/profiles.yml`: unified profile name with PostgreSQL and Dremio outputs; credentials read from environment variables.
+- `.env.template`: placeholder variables for ArcaP PostgreSQL, Dremio, Polaris, and OpenMetadata services.
+
+Implementation commits are present on `integration/unified-data-engineering`; the source repositories' `main` branches and the COLOSSUS repository were not modified. The ArcaP Airflow and MinIO duplicates are not started: the unified Compose graph reuses FreshDataPlatform's existing Airflow and MinIO services. ArcaP's PostgreSQL business database is renamed to `arcap-postgres`; OpenMetadata's MySQL and Elasticsearch services are separately named and their host ports are remapped to avoid collisions. Historical hardcoded credentials were replaced with required environment variables.
+
+**Validation is not complete.** No GitHub Actions workflow run is associated with the current branch head, and this session has not run local Docker Compose, dbt, Python dependency resolution, Makefile, or Kubernetes checks. In particular, `dbt/package-lock.yml` retains the known FreshDataPlatform 1.3.3 lock hash; it must be regenerated with `dbt deps` before that path can pass. The Compose graph still requires `docker compose config`, service health checks, and pinned-image/security review. Python dependency compatibility and both dbt adapter targets remain unverified.
+
+Therefore all 19 files are **IMPLEMENTED, NOT YET PASS**. Final merge remains blocked until every applicable validation gate succeeds and the legal attribution review is complete.
