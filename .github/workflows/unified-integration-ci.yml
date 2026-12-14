@@ -94,7 +94,7 @@ jobs:
           bash -n scripts/validate-unified-integration.sh
 
       - name: Run integration safety unit tests
-        run: python -m pytest -q tests/unit/test_integration_safety_gates.py
+        run: python -m pytest --confcutdir=tests/unit -q tests/unit/test_integration_safety_gates.py
 
       - name: Check whitespace errors
         run: git diff --check
