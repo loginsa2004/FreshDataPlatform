@@ -274,3 +274,38 @@ jobs:
             END IF;
           END $$;
           SQL
+
+  minio-fixture-validation:
+    name: MinIO sample fixture upload and object verification
+    runs-on: ubuntu-latest
+    services:
+      minio:
+        image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+        env:
+          MINIO_ROOT_USER: ciuser
+          MINIO_ROOT_PASSWORD: ci-minio-password-12345
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd "curl -f http://localhost:9000/minio/health/ready || exit 1"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+        command: server /data --console-address ":9001"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Upload and verify ArcaP sample objects
+        run: |
+          docker run --rm --network host \
+            --entrypoint /bin/sh \
+            -v "$PWD/minio/sample-data:/seed:ro" \
+            minio/mc:RELEASE.2025-08-13T08-35-41Z -ec '
+              mc alias set myminio http://127.0.0.1:9000 ciuser ci-minio-password-12345
+              mc mb --ignore-existing myminio/bronze
+              mc cp --recursive /seed/ myminio/bronze/arcap_sample/
+              for file in customers_external.csv products_catalog.csv inventory_detailed.csv transactions_2025.csv analytics_summary.json; do
+                mc stat "myminio/bronze/arcap_sample/$file"
+              done
+            '
