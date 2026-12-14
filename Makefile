@@ -357,4 +357,43 @@ urls: ## Print unified service endpoints (no credentials)
 	@echo "Dremio:       http://localhost:9047"
 	@echo "Polaris:      http://localhost:8181"
 	@echo "OpenMetadata: http://localhost:8585"
-	@echo "Grafana:      http://localhost:3000"
+	@echo "Grafana:      http://localhost:3001"
+
+# Additional non-destructive ArcaP service diagnostics and database access.
+.PHONY: logs-dremio logs-postgres logs-elasticsearch logs-minio logs-openmetadata logs-polaris psql-arcap psql-count-arcap check dbt-clean dbt-run-full
+logs-dremio: ## Follow Dremio service logs
+	docker compose logs -f --tail=200 dremio
+
+logs-postgres: ## Follow ArcaP business PostgreSQL logs
+	docker compose logs -f --tail=200 arcap-postgres
+
+logs-elasticsearch: ## Follow OpenMetadata Elasticsearch logs
+	docker compose logs -f --tail=200 openmetadata-elasticsearch
+
+logs-minio: ## Follow the unified MinIO logs
+	docker compose logs -f --tail=200 minio
+
+logs-openmetadata: ## Follow OpenMetadata server logs
+	docker compose logs -f --tail=200 openmetadata-server
+
+logs-polaris: ## Follow Polaris catalog logs
+	docker compose logs -f --tail=200 polaris
+
+psql-arcap: ## Open a shell in the ArcaP business PostgreSQL database
+	docker compose exec arcap-postgres sh -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+psql-count-arcap: ## Show sample customer/order counts (requires setup.sql to have been run)
+	docker compose exec arcap-postgres sh -lc 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT table_name FROM information_schema.tables WHERE table_schema = '\''public'\'' ORDER BY table_name;"'
+
+check: ## Check local tooling and integration validation helper
+	@command -v docker >/dev/null && docker --version || true
+	@command -v python3 >/dev/null && python3 --version || true
+	@command -v make >/dev/null && make --version | head -n 1 || true
+	@echo "Run: bash scripts/validate-unified-integration.sh"
+
+dbt-clean: ## Remove only generated dbt artifacts
+	rm -rf dbt/target dbt/logs dbt/dbt_packages
+
+dbt-run-full: ## Explicit full-refresh (requires CONFIRM_FULL_REFRESH=YES)
+	@test "$${CONFIRM_FULL_REFRESH:-}" = "YES" || { echo "Refusing full refresh. Re-run with CONFIRM_FULL_REFRESH=YES after confirming target."; exit 2; }
+	$(DBT) run --full-refresh --project-dir dbt --profiles-dir dbt $(if $(DBT_TARGET),--target $(DBT_TARGET),)
