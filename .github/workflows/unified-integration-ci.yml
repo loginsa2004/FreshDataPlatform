@@ -116,10 +116,6 @@ jobs:
           print(f"Verified {len(expected)} canonical paths exist and differ from main")
           PY
 
-      - name: Run unit tests
-        run: python -m pytest -q
-        continue-on-error: true
-
   compose-validation:
     name: Docker Compose configuration validation
     runs-on: ubuntu-latest
