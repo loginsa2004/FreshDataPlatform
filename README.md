@@ -285,3 +285,13 @@ Dremio targets; adapter-specific SQL must be compiled and tested per target.
 This unified source tree retains the FreshDataPlatform maintainer ownership
 and ArcaP attribution. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md),
 and [SECURITY.md](SECURITY.md) for the consolidated legal and project policies.
+
+
+## Local integration validation
+
+The integration branch includes `scripts/validate-unified-integration.sh`.
+Run it from the repository root before proposing a merge. It checks shared-path
+presence, Python/TOML/YAML syntax, Makefile parsing, Compose configuration when
+available, and dbt package/parse checks when dbt is installed. WAIT means the
+local environment lacks the required tool; it is not a pass. See
+[the validation instructions](scripts/README.md#unified-integration-validation).
