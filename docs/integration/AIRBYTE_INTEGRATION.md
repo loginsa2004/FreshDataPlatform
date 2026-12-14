@@ -32,6 +32,24 @@ abctl local status
 abctl local credentials
 ```
 
+Windows host:
+1. Install and start Docker Desktop.
+2. Download the Windows `abctl` release from the official
+   [abctl releases](https://github.com/airbytehq/abctl/releases) page and add
+   the extracted executable to PATH.
+3. In a new PowerShell window, run:
+
+```powershell
+abctl version
+abctl local install
+abctl local status
+abctl local credentials
+```
+
+Do not run Airbyte's Kubernetes-in-Docker deployment inside Android Termux.
+Use the Docker-capable Windows/Linux host for Airbyte; Termux is only a later
+local validation shell for the repository checks that are compatible with it.
+
 For a constrained machine, use `abctl local install --low-resource-mode`.
 The Connector Builder is unavailable in low-resource mode. The deployment
 credentials are generated; retrieve them with `abctl local credentials`.
