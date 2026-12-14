@@ -266,32 +266,31 @@ This project is licensed under the MIT License. See [LICENSE](LICENSE).
 Third-party runtime components keep their own licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
 
-## Integrated ArcaP capabilities
+## Unified integration status — capability boundaries
 
-The unified platform also incorporates the ArcaP capability areas into the
-same repository and operational surface. These include Dremio lakehouse/query
-services, Apache Polaris/Iceberg catalog integration, Airbyte ingestion,
-OpenMetadata catalog and lineage, Superset analytics, and the local AI/RAG
-service family (Ollama, Qdrant, embedding service, RAG API, and Chat UI).
+The unified Compose graph currently combines the FreshDataPlatform runtime with
+ArcaP's Dremio, Polaris, business PostgreSQL, and OpenMetadata service
+definitions. It reuses the existing FreshDataPlatform Airflow and MinIO
+services rather than starting duplicates. ArcaP's Dremio configuration,
+dbt model family, and Phase-3 SQL tests have also been imported.
 
-These are source/project capabilities, not a claim that every service is
-currently deployed, healthy, production-ready, or interoperable in every
-combination. Use the component deployment guides and verified CI/runtime
-results for actual readiness. The dbt layer documents separate PostgreSQL and
-Dremio targets; adapter-specific SQL must be compiled and tested per target.
+The following ArcaP capability areas are **identified but not yet wired into
+the unified runtime**: Airbyte ingestion, AI/RAG services (Ollama, Qdrant,
+embedding service, RAG API, Chat UI), and ArcaP-specific Kubernetes workloads.
+The original Airbyte Compose overlays contain static sample credentials,
+external network names, and service/database references that do not match this
+unified stack; they must be rewritten and validated before inclusion. AI/RAG
+containers and their dependency graph require the same source/configuration
+review. Do not interpret their presence in the source inventory or docs as a
+running integration.
 
-## Maintainers and attribution
+The dbt project contains both FreshDataPlatform and imported ArcaP model
+families. The ArcaP Phase-3 models require manually configured Dremio sources
+and seeded datasets; see [dbt integration prerequisites](dbt/README.md#imported-arcap-model-set-and-prerequisites).
+Adapter-specific SQL and materializations must be compiled and tested against
+each intended target. No production-readiness or successful runtime claim is
+made until the validation evidence is recorded.
 
-This unified source tree retains the FreshDataPlatform maintainer ownership
-and ArcaP attribution. See [LICENSE](LICENSE), [CONTRIBUTING.md](CONTRIBUTING.md),
-and [SECURITY.md](SECURITY.md) for the consolidated legal and project policies.
-
-
-## Local integration validation
-
-The integration branch includes `scripts/validate-unified-integration.sh`.
-Run it from the repository root before proposing a merge. It checks shared-path
-presence, Python/TOML/YAML syntax, Makefile parsing, Compose configuration when
-available, and dbt package/parse checks when dbt is installed. WAIT means the
-local environment lacks the required tool; it is not a pass. See
-[the validation instructions](scripts/README.md#unified-integration-validation).
+For the implementation and validation register, see
+[Unified Integration Audit](docs/integration/UNIFIED_INTEGRATION_AUDIT.md)
+and [25-module verification matrix](docs/integration/25_DE_MODULE_VERIFICATION.md).
