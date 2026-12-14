@@ -16,7 +16,6 @@ on:
       - "docker-compose.yml"
       - "pyproject.toml"
       - "postgres/init-unified/**"
-      - "docs/integration/**"
       - ".env.template"
       - "Makefile"
   pull_request:
