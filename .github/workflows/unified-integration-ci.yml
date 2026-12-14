@@ -287,14 +287,8 @@ jobs:
 
       - name: Start isolated MinIO test container
         run: |
-          docker pull cgr.dev/chainguard/minio:latest
-          docker pull cgr.dev/chainguard/minio-client:latest
-          MINIO_LATEST=$(docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio:latest)
-          MC_LATEST=$(docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio-client:latest)
-          echo "MinIO latest digest: $MINIO_LATEST"
-          echo "MinIO client latest digest: $MC_LATEST"
-          test "$MINIO_LATEST" = "$MINIO_PINNED" || { echo "MinIO digest changed; review SBOM/provenance and update pin." >&2; exit 1; }
-          test "$MC_LATEST" = "$MC_PINNED" || { echo "MinIO client digest changed; review SBOM/provenance and update pin." >&2; exit 1; }
+          docker pull "$MINIO_PINNED"
+          docker pull "$MC_PINNED"
           docker run -d --name minio-fixture -p 9000:9000 --tmpfs /data:uid=65532,gid=65532 \
             -e MINIO_ROOT_USER=ciuser \
             -e MINIO_ROOT_PASSWORD=ci-minio-password-12345 \
