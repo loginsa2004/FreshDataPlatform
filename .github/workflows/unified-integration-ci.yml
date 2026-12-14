@@ -13,6 +13,9 @@ on:
       - "scripts/**"
       - "tests/**"
       - "dbt/**"
+      - "config/**"
+      - "dremio/**"
+      - "k8s/**/*.yaml"
       - "docker-compose.yml"
       - "pyproject.toml"
       - "postgres/init-unified/**"
@@ -31,6 +34,7 @@ on:
       - "dbt/**"
       - "docker-compose.yml"
       - "pyproject.toml"
+      - "postgres/init-unified/**"
       - ".env.template"
       - "Makefile"
   workflow_dispatch:
@@ -134,7 +138,7 @@ jobs:
           docker compose --env-file .env config --quiet
 
   dbt-validation:
-    name: dbt dependency, parse and PostgreSQL compile
+    name: dbt dependency and PostgreSQL profile parse
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
