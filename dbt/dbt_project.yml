@@ -1,9 +1,13 @@
-name: open_data_platform_parallel_dbt
+name: unified_data_engineering
 version: 1.0.0
 config-version: 2
-profile: open_data_platform_parallel_dbt
+
+# Profile output selects the adapter/warehouse at invocation time.
+# Configure separate postgres and dremio outputs in the local profiles.yml.
+profile: unified_data_engineering
 
 model-paths: ["models"]
+analysis-paths: ["analyses"]
 seed-paths: ["seeds"]
 snapshot-paths: ["snapshots"]
 macro-paths: ["macros"]
@@ -19,7 +23,7 @@ vars:
   use_seed_data: false
 
 models:
-  open_data_platform_parallel_dbt:
+  unified_data_engineering:
     +materialized: view
     bronze:
       +materialized: view
@@ -30,11 +34,30 @@ models:
     gold:
       +materialized: table
       +schema: gold
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+    phase3_direct_comparison:
+      staging:
+        +materialized: view
+        +schema: phase3
+      intermediate:
+        +materialized: table
+        +schema: no_schema
+      marts:
+        +materialized: table
+        +schema: no_schema
 
 seeds:
-  open_data_platform_parallel_dbt:
+  unified_data_engineering:
     +quote_columns: false
 
 snapshots:
-  open_data_platform_parallel_dbt:
+  unified_data_engineering:
     +target_schema: snapshots
