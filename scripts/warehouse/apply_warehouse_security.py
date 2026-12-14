@@ -9,6 +9,13 @@ from pathlib import Path
 import psycopg2
 
 
+def _required_env(name: str) -> str:
+    value = os.getenv(name, "").strip()
+    if not value:
+        raise RuntimeError("Missing required environment variable: {}".format(name))
+    return value
+
+
 def main() -> int:
     sql_path = Path(__file__).resolve().parent / "init_warehouse_security.sql"
     sql = sql_path.read_text(encoding="utf-8")
@@ -17,8 +24,9 @@ def main() -> int:
         host=os.getenv("WAREHOUSE_HOST", "localhost"),
         port=int(os.getenv("WAREHOUSE_PORT", "5433")),
         dbname=os.getenv("WAREHOUSE_DB", "open_data_platform_dw"),
-        user=os.getenv("WAREHOUSE_USER", "admin"),
-        password=os.getenv("WAREHOUSE_PASSWORD", "admin"),
+        user=_required_env("WAREHOUSE_USER"),
+        password=_required_env("WAREHOUSE_PASSWORD"),
+        connect_timeout=10,
     )
 
     try:
@@ -35,7 +43,7 @@ def main() -> int:
             )
             roles = [row[0] for row in cur.fetchall()]
         print("Applied warehouse security baseline")
-        print(f"Roles present: {roles}")
+        print("Roles present: {}".format(roles))
     finally:
         conn.close()
 
