@@ -883,7 +883,7 @@ services:
       AUTHORIZER_CLASS_NAME: org.openmetadata.service.security.DefaultAuthorizer
       AUTHORIZER_REQUEST_FILTER: org.openmetadata.service.security.JwtFilter
       AUTHORIZER_ADMIN_PRINCIPALS: "[admin]"
-      AUTHORIZER_ALLOWED_REGISTRATION_DOMAIN: '["all"]'
+      AUTHORIZER_ALLOWED_REGISTRATION_DOMAIN: "${OPENMETADATA_ALLOWED_REGISTRATION_DOMAIN:-[]}"
       AUTHENTICATION_PROVIDER: basic
       AUTHENTICATION_PUBLIC_KEYS: '["http://openmetadata-server:8585/api/v1/system/config/jwks"]'
       AUTHENTICATION_AUTHORITY: https://accounts.google.com
