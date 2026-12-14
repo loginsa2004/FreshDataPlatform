@@ -824,7 +824,7 @@ services:
       MYSQL_PASSWORD: ${OPENMETADATA_MYSQL_PASSWORD:?Set OPENMETADATA_MYSQL_PASSWORD}
       MYSQL_DATABASE: ${OPENMETADATA_MYSQL_DATABASE:-openmetadata_db}
     ports:
-      - "${OPENMETADATA_MYSQL_HOST_PORT:-3307}:3306"
+      - "127.0.0.1:${OPENMETADATA_MYSQL_HOST_PORT:-3307}:3306"
     volumes:
       - openmetadata-mysql-data:/var/lib/mysql
     healthcheck:
@@ -843,8 +843,8 @@ services:
       ES_JAVA_OPTS: ${OPENMETADATA_ES_JAVA_OPTS:--Xms1g -Xmx1g}
       xpack.security.enabled: "false"
     ports:
-      - "${OPENMETADATA_ES_HOST_PORT:-19200}:9200"
-      - "${OPENMETADATA_ES_TRANSPORT_HOST_PORT:-19300}:9300"
+      - "127.0.0.1:${OPENMETADATA_ES_HOST_PORT:-19200}:9200"
+      - "127.0.0.1:${OPENMETADATA_ES_TRANSPORT_HOST_PORT:-19300}:9300"
     volumes:
       - openmetadata-elasticsearch-data:/usr/share/elasticsearch/data
     ulimits:
