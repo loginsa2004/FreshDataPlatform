@@ -284,14 +284,20 @@ jobs:
 
       - name: Start isolated MinIO test container
         run: |
+          MINIO_PINNED="cgr.dev/chainguard/minio@sha256:9e0fad30710a7b9d362aeb2f730cf6b431906dd1a67ed8f21b092af81f3f1513"
+          MC_PINNED="cgr.dev/chainguard/minio-client@sha256:83dc28c5f83874025e4343d33d228ed0a2f0c45346f6b0168bffb6ed35d68e67"
           docker pull cgr.dev/chainguard/minio:latest
           docker pull cgr.dev/chainguard/minio-client:latest
-          docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio:latest
-          docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio-client:latest
+          MINIO_LATEST=$(docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio:latest)
+          MC_LATEST=$(docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio-client:latest)
+          echo "MinIO latest digest: $MINIO_LATEST"
+          echo "MinIO client latest digest: $MC_LATEST"
+          test "$MINIO_LATEST" = "$MINIO_PINNED" || { echo "MinIO digest changed; review SBOM/provenance and update pin." >&2; exit 1; }
+          test "$MC_LATEST" = "$MC_PINNED" || { echo "MinIO client digest changed; review SBOM/provenance and update pin." >&2; exit 1; }
           docker run -d --name minio-fixture -p 9000:9000 --tmpfs /data:uid=65532,gid=65532 \
             -e MINIO_ROOT_USER=ciuser \
             -e MINIO_ROOT_PASSWORD=ci-minio-password-12345 \
-            cgr.dev/chainguard/minio:latest server /data --console-address ":9001"
+            "$MINIO_PINNED" server /data --console-address ":9001"
           for attempt in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9000/minio/health/ready >/dev/null; then
               exit 0
@@ -307,7 +313,7 @@ jobs:
             -e MC_CONFIG_DIR=/tmp/mc \
             --entrypoint /bin/bash \
             -v "$PWD/minio/sample-data:/seed:ro" \
-            cgr.dev/chainguard/minio-client:latest -ec '
+            "$MC_PINNED" -ec '
               mc alias set myminio http://127.0.0.1:9000 ciuser ci-minio-password-12345
               mc mb --ignore-existing myminio/bronze
               mc cp --recursive /seed/ myminio/bronze/arcap_sample/
