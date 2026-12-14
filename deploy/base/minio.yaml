@@ -59,7 +59,7 @@ spec:
       containers:
         - name: minio
           image: cgr.dev/chainguard/minio:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: Always
           args:
             - server
             - /data
