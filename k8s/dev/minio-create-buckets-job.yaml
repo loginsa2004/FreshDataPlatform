@@ -29,6 +29,8 @@ spec:
                 secretKeyRef:
                   name: odp-env
                   key: MINIO_ROOT_PASSWORD
+            - name: MC_CONFIG_DIR
+              value: /tmp/mc
           command: ["/bin/sh", "-ec"]
           args:
             - |
