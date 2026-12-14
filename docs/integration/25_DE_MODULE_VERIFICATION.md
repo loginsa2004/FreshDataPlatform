@@ -1,106 +1,78 @@
 # 25 Data Engineering Module Verification Matrix
 
-Status: INITIAL SOURCE-LEVEL AUDIT — NOT RUNTIME VERIFIED
-Audit target: unified integration branch
-Source repositories: `loginsa2004/FreshDataPlatform` and `loginsa2004/ArcaP`
+**Authoritative blueprint:** `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.2 (Library document, 13 pages).  
+**Audit target:** `loginsa2004/FreshDataPlatform` branch `integration/unified-data-engineering`.  
+**Secondary source:** `loginsa2004/ArcaP` main.  
+**Scope boundary:** NILA and COLOSSUS Engine are not part of this integration and remain untouched.
 
-## Scope and interpretation
+## Status rules
 
-The two repositories did not contain an authoritative document literally defining
-the requested "25 DE modules" or a complete "Data Engineering A–Z blueprint".
-The matrix below is therefore a transparent working taxonomy derived from the
-capability areas actually represented in both source trees. It is not presented
-as the missing canonical blueprint.
+- **PARTIAL** — relevant source/configuration exists, but one or more interface, security, test, runtime or acceptance requirements remain.
+- **NOT EVIDENCED** — no sufficient implementation evidence was found for the module's minimum responsibility.
+- **PASS** — may be assigned only after requirements, interfaces, schemas, error handling, security, tests, documentation, versioning and acceptance evidence all pass. No module is currently marked PASS.
 
-Status meanings:
+The module names and IDs below reproduce the exact DE-001 through DE-025 list in the user's A–Z Blueprint. This replaces the earlier provisional taxonomy.
 
-- **PARTIAL** — relevant code/configuration exists, but integration, runtime,
-  data correctness, or operational validation remains incomplete.
-- **NOT INTEGRATED** — capability is present in ArcaP source inventory but has
-  not been safely incorporated into the unified runtime.
-- **NOT EVIDENCED** — no sufficient implementation or test evidence was found
-  to claim the capability.
+## Canonical DE-001 to DE-025 matrix
 
-A directory, README, Compose service, or diagram alone is not proof of a
-working capability. No row is marked PASS in this initial audit.
+| ID | Exact module | Minimum responsibility (blueprint) | Repository evidence | Status | Remaining acceptance work |
+|---|---|---|---|---|---|
+| DE-001 | Source Registry | Register sources, owners, endpoints, and classifications. | `src/ingestion/common/source_config.py`, `schema/domains/`, dbt source YAML, `shared/job_connectors/registry.py` | PARTIAL | Establish one versioned registry for all source types with owner, endpoint reference, classification, approval, lifecycle and health; validate duplicate/unknown sources. |
+| DE-002 | Connector Framework | Provide API, file, and database connectors. | `shared/job_connectors/connectors/` (RSS/sitemap), `src/ingestion/source_sp1/`, existing pipeline ingestion code, Airbyte API integration DAG | PARTIAL | Normalize API/file/database connector interfaces, auth contracts, pagination, checkpoints, retries, rate limits, schema discovery and connector contract tests. Verify a real source sync. |
+| DE-003 | Authentication | Handle credentials, tokens, and secret references. | Keycloak, `ops/portal-api/app.py`, `src/ingestion/source_sp1/auth.py`, environment-based secrets, Airbyte application-token flow | PARTIAL | Centralize secret references; validate token expiry/refresh, rotation/revocation, service identities, MFA, least privilege and no secret leakage in logs. |
+| DE-004 | Ingestion Engine | Run batch ingestion, schedules, and retries. | `dags/`, `src/ingestion/`, `pipelines/`, `scripts/minio/ingest_minio.py`, `airflow/dags/airbyte_sync.py` | PARTIAL | Run a real source through ingest → raw storage; prove checkpoints, retries, backfill, idempotency, row counts, rejected-record handling and recovery. |
+| DE-005 | Schema Registry | Manage schema versions, compatibility, and drift. | `datahub-schema-registry` and Kafka service in Compose; `schema/`; dbt source/model YAML | PARTIAL | Register real schemas, enforce compatibility modes, test breaking/non-breaking evolution, drift alerts, consumer compatibility and replay. A service declaration is not proof of registry policy. |
+| DE-006 | Raw Storage Manager | Manage Bronze/raw storage, partitions, and retention. | MinIO service, `shared/job_connectors/raw_store.py`, `dbt/models/bronze/`, ingestion helpers | PARTIAL | Verify object naming, source immutability, partition layout, lifecycle/retention, encryption, access policies, versioning and recovery. Existing raw payload helper writes local files, not a full central raw-storage manager. |
+| DE-007 | Data Validation | Validate schemas and field-level rules. | `scripts/platform/validators.py`, `schema/`, dbt YAML tests, CI YAML/TOML validation | PARTIAL | Add/run source-to-model contract tests, type/range/null/foreign-key checks, drift validation and invalid-record quarantine. |
+| DE-008 | Data Cleaning | Handle nulls, normalization, and deduplication. | `scripts/platform/clean_data.py`, dbt staging models, connector normalization helpers | PARTIAL | Implement tested, non-destructive cleaning transforms, deterministic deduplication, null policies, data lineage and quarantine. The existing cleanup script deletes data/bucket contents and must not be used as a cleaning engine. |
+| DE-009 | Transformation Engine | Run reusable transformations and business rules. | dbt project with bronze/silver/gold/staging/marts, imported ArcaP models, Spark pipelines | PARTIAL | Verify PostgreSQL and Dremio targets separately; compile/build all supported models, test business rules, incremental behavior and reconciliation. |
+| DE-010 | Pipeline Orchestrator | Manage dependencies, schedules, retries, and run history. | Apache Airflow, DAGs, scheduler, DataHub DAG, manual Airbyte sync DAG | PARTIAL | Prove schedule execution, dependency ordering, retries, backfill, concurrency, SLA notifications, cancellation and run-history retention. |
+| DE-011 | Warehouse | Store curated analytical data. | PostgreSQL warehouse, `arcap-postgres`, Dremio, dbt marts and warehouse DDL | PARTIAL | Run migrations and builds, validate isolation/roles/indexes/performance, test workload and verify backup/restore. |
+| DE-012 | Data Quality Engine | Manage rules, scores, thresholds, and quarantine. | `schema/data_quality_rules.yaml`, `scripts/quality/run_data_quality.py`, `tests/data_quality/`, dbt tests and quality report models | PARTIAL | Execute every configured rule against representative data; persist scores/history, verify thresholds, quarantine, alert routing, owner decision and reprocessing. |
+| DE-013 | Metadata Catalogue | Manage dataset descriptions, owners, and glossary. | DataHub services, `scripts/catalog/`, `schema/glossary.yaml`, domain owner/classification metadata; OpenMetadata service definitions | PARTIAL | Run metadata ingestion and validate dataset discovery, ownership, glossary, classification, search, updates and deletion lifecycle. |
+| DE-014 | Lineage Engine | Track source-to-target data lineage. | OpenLineage provider in Airflow image, dbt artifacts, `dags/datahub_governance_sync.py` | PARTIAL | Generate lineage from real ingestion/dbt runs and verify end-to-end upstream/downstream graph and impact analysis. The current manual DataHub DAG is illustrative, not full automated lineage proof. |
+| DE-015 | Master Data Engine | Manage golden records and entity matching. | ArcaP Phase-3 customer comparison models, customer dimensions and quality reports | PARTIAL | Implement deterministic entity resolution, match confidence, survivorship, golden-record store, stewardship review, merge/unmerge and audit. Comparison reports alone do not satisfy MDM. |
+| DE-016 | Access Control | Enforce RBAC/ABAC and least privilege. | Keycloak, portal JWT authorization, Kubernetes RBAC, warehouse grants/RLS scripts, negative SSO tests | PARTIAL | Test roles across API, Airflow, warehouse, MinIO, catalog and Dremio; prove deny-by-default, tenant isolation, least privilege, service-account scope and access recertification. |
+| DE-017 | Audit Engine | Record who did what, when, and against which dataset. | Security logs, application logs and platform observability scaffolding | NOT EVIDENCED | Implement a centralized structured audit event contract, actor/resource/action/time/result, immutable/tamper-evident storage, retention, access review and query/report tests. Operational logs alone are not an audit engine. |
+| DE-018 | Data API Gateway | Provide controlled access to approved data products. | `ops/portal-api/`, Keycloak JWT checks, SSO gateway and API authorization tests | PARTIAL | Add explicit data-product scopes, schema/version contracts, rate limits, pagination, audit, tenant isolation, data classification enforcement and consumer tests. |
+| DE-019 | Reporting Dataset Builder | Create BI-ready datasets and semantic definitions. | dbt marts, `scripts/superset/`, dashboard SQL/config and reporting models | PARTIAL | Verify trusted semantic definitions, metrics consistency, dashboard row-level security, freshness and business UAT. |
+| DE-020 | Observability Engine | Monitor freshness, volume, failures, latency, and alerts. | Prometheus, Grafana, Loki, Tempo, OpenTelemetry, Alertmanager, `shared/observability.py` | PARTIAL | Verify scrape targets, pipeline/data freshness and volume metrics, trace/log correlation, alert delivery, SLOs, incident runbooks and failure drills. |
+| DE-021 | Backup Manager | Manage scheduled, encrypted, versioned backups. | No complete automated backup manager or tested schedule found in the repository audit. | NOT EVIDENCED | Implement encrypted/versioned database and object-store backups, retention, separate credentials, scheduling, monitoring and backup integrity tests. |
+| DE-022 | Recovery Manager | Manage restore workflows and recovery evidence. | No complete restore orchestration or recorded recovery drill found. | NOT EVIDENCED | Implement point-in-time/database/object restore, recovery approval, isolated restore tests, measured RPO/RTO and evidence retention. |
+| DE-023 | Cost Monitor | Track storage, compute, query, and service costs. | Infrastructure and observability metrics exist, but no attributable cost model/monitor was found. | NOT EVIDENCED | Add cost dimensions by environment/customer/service, resource usage collection, budgets, alerts, showback/chargeback and monthly reconciliation. |
+| DE-024 | CI/CD Pipeline | Automate builds, tests, releases, and rollback support. | GitHub Actions workflows, schema/security checks, new `unified-integration-ci.yml`, local validator | PARTIAL | Extend CI to all module acceptance tests, Dremio target, integration/E2E, security scans and deployment artifacts; define signed releases, environment promotion and tested rollback. The current integration CI passed source/config, Compose-config and dbt deps/parse gates only. |
+| DE-025 | Admin Console | Provide configuration, health, user, and audit views. | React frontend pages (`Dashboard.jsx`, `Directory.jsx`, `ServiceMap.jsx`, `Documentation.jsx`), portal API and Keycloak | PARTIAL | Verify actual admin workflows for source/configuration management, health, users/roles and audit search; enforce admin authorization and test every action. Existing dashboard/service pages alone do not prove the full Admin Console. |
 
-## Module matrix
+## Integration changes added during this audit
 
-| # | Data Engineering module | Source evidence | Initial status | Remaining verification |
-|---:|---|---|---|---|
-| 1 | Source connectors and ingestion adapters | Fresh `pipelines/`; ArcaP Airbyte source inventory; unified `airflow/dags/airbyte_sync.py` and `docs/integration/AIRBYTE_INTEGRATION.md` | PARTIAL | Airbyte is deployed separately through the supported `abctl` Kubernetes-in-Docker path; the unified Airflow DAG can trigger and poll a configured connection via the public API. Configure a real endpoint/application/connection and verify one live sync and data reconciliation. Legacy ArcaP Compose overlays remain excluded because their runtime contract is obsolete and credentials/network assumptions are unsafe. |
-| 2 | Batch ingestion | Fresh `dags/`, `airflow/`, `pipelines/`, `scripts/` | PARTIAL | Verify idempotency, retries, checkpointing, source-to-target reconciliation and a full DAG run. |
-| 3 | CDC and streaming ingestion | Fresh Compose Kafka/Schema Registry services; Airflow/pipeline code | PARTIAL | Verify a live event/CDC source, offsets, schema evolution, replay and exactly-once/at-least-once semantics. |
-| 4 | Object and file storage | Fresh MinIO service; ArcaP `minio/sample-data/`; MinIO-related dbt models | PARTIAL | Provision buckets, import sample files, verify formats/partitions, lifecycle and read/write permissions. The current `stg_minio_sales` development fixture is PostgreSQL-backed and must not be mistaken for a live MinIO source. |
-| 5 | Workflow orchestration and scheduling | Fresh Airflow webserver/scheduler/init and DAGs | PARTIAL | Run representative DAGs, retries, backfills, concurrency limits and failure recovery. ArcaP documentation mentions Dagster, but no verified Dagster runtime is included in the unified stack. |
-| 6 | Distributed processing and compute | Fresh `shared/utils/spark_helpers.py`, Spark dependencies and pipeline references | PARTIAL | Verify Spark runtime/cluster availability, executor resources, shuffle, scale-out and failure recovery. Helper code alone does not prove a running distributed cluster. |
-| 7 | Lakehouse and SQL query engine | ArcaP Dremio service, imported `config/dremio.conf`, Dremio setup SQL, Compose service and `docs/integration/DREMIO_SOURCE_SETUP.md` | PARTIAL | Register the `PostgreSQL_BusinessDB` and `elasticsearch` sources manually, validate their relation/index fields, then test Dremio SQL endpoints and Iceberg/catalog integration. |
-| 8 | Warehouse and relational storage | Fresh warehouse/PostgreSQL services; unified `arcap-postgres` service; `postgres/init-unified/01-business-demo.sql` | PARTIAL | On a fresh volume, verify the four synthetic source tables, least-privilege read access, migrations, pooling, isolation, backups and cross-database reconciliation. Existing volumes need a deliberate migration because init scripts run only once. |
-| 9 | ELT transformations and dimensional modeling | Fresh medallion dbt models plus 20 imported ArcaP SQL models; seeded PostgreSQL demo relations; non-empty `stg_minio_sales` development fixture | PARTIAL | Run `dbt deps`, parse and compile both PostgreSQL and Dremio targets; register Dremio sources, execute model builds and compare expected rows. Physical MinIO and Elasticsearch runtime data remain outstanding. |
-| 10 | Data quality and reconciliation | Fresh `tests/data_quality/`, QA framework and five imported Phase-3 dbt tests | PARTIAL | Run all data-quality, reconciliation and mutation tests against seeded fixtures; record results and thresholds. |
-| 11 | Schema registry, contracts and evolution | Fresh `schema/`, dataset contracts, dbt model YAML and Kafka Schema Registry service | PARTIAL | Validate compatibility rules, breaking-change policy, schema drift alerts and contract enforcement in live pipelines. |
-| 12 | Metadata catalog and discovery | Fresh DataHub services; unified OpenMetadata/MySQL/Elasticsearch services | PARTIAL | Start both catalog paths, ingest representative metadata and validate search, ownership, glossary and lifecycle operations. |
-| 13 | Data lineage and impact analysis | Fresh DataHub governance sync DAG; dbt artifacts; OpenMetadata service | PARTIAL | Generate lineage from actual runs and verify upstream/downstream impact across ingestion, dbt and BI. |
-| 14 | Governance, classification and privacy | Fresh governance scripts/policies/tests; ArcaP OpenMetadata configuration | PARTIAL | Verify classification, PII tagging/masking, retention, policy enforcement, audit trails and export controls. |
-| 15 | Identity, authentication, authorization and RBAC | Fresh Keycloak realm/config, Kubernetes RBAC and policy-engine tests | PARTIAL | Validate SSO, service accounts, least privilege, tenant boundaries, role mapping and denied-access tests. |
-| 16 | Secrets, encryption and security controls | Unified `.env.template`, `SECURITY.md`, Keycloak and Key Vault references | PARTIAL | Replace all placeholders locally, run secret/dependency/image scans, validate rotation, TLS, encryption-at-rest and secret-manager integration. |
-| 17 | BI, semantic layer and analytics | Fresh Superset service, dashboards and dbt marts | PARTIAL | Verify Superset connections, semantic definitions, dashboards, row-level security and query performance. |
-| 18 | API and data serving interfaces | Fresh portal/API services; ArcaP RAG API exists in source inventory | PARTIAL | Validate authenticated APIs, schema contracts, rate limits, pagination, tenant isolation and service health. ArcaP RAG API is not yet integrated. |
-| 19 | Search and indexing | Fresh DataHub Elasticsearch; ArcaP Elasticsearch service and dbt staging models | PARTIAL | Validate index mappings, ingestion freshness, reindex/recovery, access control and Dremio source connectivity. |
-| 20 | Event bus and asynchronous messaging | Fresh Kafka and Schema Registry services | PARTIAL | Verify producer/consumer groups, schema compatibility, dead-letter handling, retention, replay and lag monitoring. |
-| 21 | Metrics and platform observability | Fresh Prometheus, Grafana, exporters and dashboards | PARTIAL | Verify target discovery, metric correctness, dashboard coverage, SLOs and alert thresholds. |
-| 22 | Logs, traces, alerting and incident operations | Fresh Loki, Promtail, Tempo, OpenTelemetry Collector and Alertmanager | PARTIAL | Verify trace propagation, log correlation, notification delivery, runbooks and incident drills. |
-| 23 | Deployment, infrastructure as code and environment promotion | Fresh Kubernetes/AKS manifests and Terraform; ArcaP Kubernetes docs/manifests | PARTIAL | Validate manifests, image provenance, secrets, storage classes, ingress, resource limits and dev-to-prod promotion. No apply/deployment is claimed. |
-| 24 | High availability, backup, disaster recovery and multi-tenancy | Some deployment and security scaffolding exists; no complete evidence set found | NOT EVIDENCED | Define RPO/RTO, backup/restore drills, failover, regional recovery, tenant isolation and capacity/failure tests. |
-| 25 | AI-assisted Data Engineering and semantic/RAG automation | ArcaP `ai-services/` contains chat, embedding, guard and RAG API source | NOT INTEGRATED | Review licenses, security boundaries, model/data access and service dependencies; integrate only after the core platform passes. COLOSSUS Engine and NILA are explicitly outside this stage and remain untouched. |
+- Added `airflow/dags/airbyte_sync.py`: manual-only Airbyte sync trigger and polling through the supported public API. It requires explicit endpoint, application credentials and connection ID; it does not start syncs when unconfigured.
+- Added `docs/integration/AIRBYTE_INTEGRATION.md`: supported `abctl` deployment boundary. Historical ArcaP Airbyte Compose overlays remain excluded because they contain static credentials, stale network/database references and are not the current supported deployment method.
+- Added `postgres/init-unified/01-business-demo.sql`: synthetic development fixtures for customers, orders, MinIO-origin comparison customers and sales. The initializer runs only on a fresh PostgreSQL data volume.
+- Replaced the zero-row `stg_minio_sales.sql` placeholder with the synthetic `public.minio_sales_simulation` relation. This is a PostgreSQL-backed development fixture, not a physical MinIO ingestion.
+- Added `docs/integration/DREMIO_SOURCE_SETUP.md`: exact manual Dremio source-registration contract for `PostgreSQL_BusinessDB` and `elasticsearch`.
+- Added `docs/integration/DATA_ENGINEERING_AZ_BLUEPRINT_CROSSWALK.md`: complete service-catalogue, 12 responsibility areas, architecture, security/governance, customer lifecycle, first-foundation acceptance and repository-structure mapping.
 
-## Known model-level data blockers
+## Known runtime blockers
 
-The imported ArcaP dbt model family includes 20 SQL models, six YAML model/source
-files and five singular Phase-3 tests. Static inspection identified these
-preconditions:
+1. Dremio must be configured with source `PostgreSQL_BusinessDB` pointed at `arcap-postgres:5432` and source `elasticsearch` pointed at `openmetadata-elasticsearch:9200`; verify actual relation/index mappings.
+2. Physical MinIO data-source/VDS and production ingestion are not yet proven. The sales rows currently come from a synthetic PostgreSQL fixture.
+3. Elasticsearch indices `application_logs`, `user_events`, and `performance_metrics` need approved fixture or live data before their dbt models can run.
+4. Airbyte must be installed separately with `abctl`, its application credentials and a real connection must be configured, and a live sync must be reconciled. It is not a Compose service.
+5. Existing PostgreSQL volumes will not replay the new init script; apply a deliberate migration after inspecting current data. Never delete persistent volumes as a shortcut.
+6. Airbyte AI/RAG service family is not integrated. Its source code has wildcard CORS, default credentials and a fail-open optional guard path that require a separate security/licensing hardening review. NILA and COLOSSUS Engine remain out of scope and untouched.
+7. DE-017, DE-021, DE-022 and DE-023 have no sufficient implementation evidence.
+8. The complete customer delivery lifecycle, approval gates, pricing, managed-service operation and customer UAT are not code-complete.
 
-1. Dremio source `PostgreSQL_BusinessDB` must expose the expected
-   `public.customers`, `public.orders`, and
-   `public.minio_customers_simulation` relations.
-2. Dremio source `elasticsearch` must expose
-   `application_logs._doc`, `user_events._doc`, and
-   `performance_metrics._doc`.
-3. MinIO-backed Dremio sources/spaces and sample data must be provisioned.
-4. The former zero-row `stg_minio_sales.sql` placeholder now reads the
-   synthetic `public.minio_sales_simulation` relation through the Dremio
-   PostgreSQL source. This is a deterministic development fixture, not a
-   physical MinIO ingestion; the real MinIO source/VDS is still outstanding.
-5. The unified `postgres/init-unified/01-business-demo.sql` bootstrap now
-   creates `public.minio_customers_simulation` and the related synthetic
-   customer/order/sales tables. It runs only when the PostgreSQL data volume is
-   first initialized; existing volumes require an explicit, reviewed migration.
-6. Dremio source registration is still a manual runtime step. Follow
-   `docs/integration/DREMIO_SOURCE_SETUP.md` and verify the exact source names
-   and index fields before running Dremio models.
-7. ArcaP's historical PostgreSQL enrichment initializer remains excluded: it
-   assumes a different table shape from the base initializer and must not be
-   run as-is.
+## CI evidence and merge gate
 
-These blockers mean that the dbt source models are imported but are not yet
-proven end-to-end or production-ready.
+The GitHub Actions workflow `Unified Integration CI` passed on commit
+`aae058a91fee67dffcf6f191f7be447a445342bb` for:
+- Python compile and shell syntax checks;
+- TOML/YAML parsing (including multi-document Kubernetes YAML);
+- Docker Compose model validation;
+- dbt dependency installation and project parse;
+- canonical 19-path branch-difference check.
 
-## Integration and validation evidence
+This is not a live platform PASS. It does not prove running containers, Dremio source registration, real Airbyte sync, physical MinIO/Elasticsearch data, Dremio dbt execution, Kubernetes rollout, security hardening, backup/restore or customer acceptance.
 
-- Unified branch: `integration/unified-data-engineering`.
-- Shared-file audit: `docs/integration/UNIFIED_INTEGRATION_AUDIT.md`.
-- Local validation runner: `scripts/validate-unified-integration.sh`.
-- The 19 shared paths have unified source resolutions; dbt model additions are
-  separate unique-path imports.
-- No GitHub Actions run is associated with the latest integration head.
-- Docker Compose, dbt adapter targets, data-quality tests, Python dependency
-  resolution, Kubernetes deployment and security scans have not been executed
-  in this hosted session.
-
-## Exit criteria
-
-A module can move to PASS only when source references resolve, configuration
-parses, dependencies resolve, relevant unit/integration/data tests pass, and
-runtime evidence is recorded with the tested commit SHA. Do not infer PASS from
-file presence or documentation. Final merge remains blocked while required
-checks are pending or any critical blocker remains.
+**No module is PASS. No PR or final merge is authorized by this report.** Continue on this integration branch only; keep both source `main` branches unchanged and keep NILA/COLOSSUS Engine untouched.
