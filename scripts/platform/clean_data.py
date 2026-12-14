@@ -1,99 +1,115 @@
 #!/usr/bin/env python3
+"""Safely clean explicitly approved local data and MinIO buckets.
+
+Destructive cleanup is disabled by default. Set ALLOW_LOCAL_DATA_CLEANUP=true
+to remove the repository data/ directory contents. MinIO cleanup additionally
+requires ALLOW_MINIO_BUCKET_CLEANUP=true and an explicit comma-separated
+MINIO_CLEANUP_BUCKETS allow-list. The script never empties every bucket.
 """
-Utility script to clean up the data directory.
-Deletes all contents of the data/ directory but keeps the directory itself.
-"""
+from __future__ import annotations
+
 import os
 import shutil
-import glob
 from pathlib import Path
+
 import boto3
-from botocore.exceptions import ClientError
 
-def clean_minio():
-    """
-    Clean all data from MinIO buckets.
-    """
-    print("\nAttempting to clean MinIO buckets...")
-    
-    endpoint = os.getenv("MINIO_ENDPOINT", "http://localhost:9000")
-    access_key = os.getenv("MINIO_ACCESS_KEY", "minioadmin")
-    secret_key = os.getenv("MINIO_SECRET_KEY", "minioadmin")
 
-    try:
-        s3 = boto3.resource(
-            's3',
-            endpoint_url=endpoint,
-            aws_access_key_id=access_key,
-            aws_secret_access_key=secret_key,
-            verify=False  # MinIO usually uses self-signed certs or HTTP
+def _enabled(name: str) -> bool:
+    return os.getenv(name, "").strip().lower() in {"1", "true", "yes"}
+
+
+def clean_minio() -> None:
+    """Empty only explicitly allow-listed MinIO buckets."""
+    if not _enabled("ALLOW_MINIO_BUCKET_CLEANUP"):
+        print("MinIO cleanup skipped; ALLOW_MINIO_BUCKET_CLEANUP is not true.")
+        return
+
+    bucket_names = [
+        name.strip()
+        for name in os.getenv("MINIO_CLEANUP_BUCKETS", "").split(",")
+        if name.strip()
+    ]
+    if not bucket_names:
+        raise RuntimeError(
+            "MinIO cleanup requires an explicit MINIO_CLEANUP_BUCKETS allow-list."
         )
-        
-        # Check connection by listing buckets
-        buckets = list(s3.buckets.all())
-        print(f"Found {len(buckets)} MinIO buckets.")
-        
-        total_deleted = 0
-        for bucket in buckets:
-            print(f"Cleaning bucket: {bucket.name}")
-            # Delete all objects in the bucket
-            # s3.Bucket.objects.all().delete() returns a dict with Deleted key list
-            deleted = bucket.objects.all().delete()
-            
-            count = 0
-            if deleted and 'Deleted' in deleted[0]: # delete() returns a list of responses if multiple batches
-                 # Simple approximation, or just rely on boto3 completing it
-                 pass
-            
-            # Count objects to verify (optional, but good for logging)
-            # Actually delete() is efficient.
-            
-            print(f"  Emptying bucket {bucket.name}...")
-            
-        print("MinIO cleanup complete.")
-            
-    except Exception as e:
-        print(f"Failed to clean MinIO: {e}")
-        print("Ensure MinIO is running (docker-compose up) logic if you want MinIO cleaned.")
 
-def clean_data():
-    project_root = Path(__file__).parent.parent
-    data_dir = project_root / "data"
-    
+    endpoint = os.getenv("MINIO_ENDPOINT", "http://localhost:9000")
+    access_key = os.getenv("MINIO_ACCESS_KEY", "").strip()
+    secret_key = os.getenv("MINIO_SECRET_KEY", "")
+    if not access_key or not secret_key:
+        raise RuntimeError(
+            "MinIO cleanup requires MINIO_ACCESS_KEY and MINIO_SECRET_KEY."
+        )
+
+    verify_ssl = not os.getenv("MINIO_VERIFY_SSL", "true").strip().lower() in {
+        "0", "false", "no"
+    }
+    s3 = boto3.resource(
+        "s3",
+        endpoint_url=endpoint,
+        aws_access_key_id=access_key,
+        aws_secret_access_key=secret_key,
+        verify=verify_ssl,
+    )
+
+    available = {bucket.name for bucket in s3.buckets.all()}
+    missing = sorted(set(bucket_names) - available)
+    if missing:
+        raise RuntimeError(
+            "Refusing MinIO cleanup; allow-listed buckets do not exist: "
+            + ", ".join(missing)
+        )
+
+    for bucket_name in bucket_names:
+        print("Emptying explicitly approved MinIO bucket: {}".format(bucket_name))
+        s3.Bucket(bucket_name).objects.all().delete()
+    print("Approved MinIO bucket cleanup completed.")
+
+
+def clean_local_data() -> None:
+    """Remove repository-local data only after explicit opt-in."""
+    if not _enabled("ALLOW_LOCAL_DATA_CLEANUP"):
+        print("Local data cleanup skipped; ALLOW_LOCAL_DATA_CLEANUP is not true.")
+        return
+
+    project_root = Path(__file__).resolve().parents[2]
+    data_dir = (project_root / "data").resolve()
+    expected = (project_root / "data").resolve()
+    if data_dir != expected or data_dir == project_root or data_dir.parent != project_root:
+        raise RuntimeError("Local cleanup path safety check failed.")
+
     if not data_dir.exists():
-        print(f"Data directory does not exist: {data_dir}")
-    else:
-        print(f"Cleaning data directory: {data_dir}")
-        
-        # Check if safe to delete (simple check)
-        if not str(data_dir).endswith("data"):
-            print("Safety check failed. Path does not end in 'data'. Aborting.")
-            return
+        print("Data directory does not exist: {}".format(data_dir))
+        return
 
-        # Delete all items in data/
-        # We want to keep 'data/' itself if possible, or recreate it.
-        count = 0
-        for item in data_dir.iterdir():
-            if item.name == ".gitkeep":
-                continue
-            try:
-                if item.is_dir():
-                    shutil.rmtree(item)
-                else:
-                    item.unlink()
-                count += 1
-                print(f"Deleted: {item.name}")
-            except Exception as e:
-                print(f"Failed to delete {item.name}: {e}")
+    removed = 0
+    for item in data_dir.iterdir():
+        if item.name == ".gitkeep":
+            continue
+        if item.is_symlink():
+            item.unlink()
+        elif item.is_dir():
+            shutil.rmtree(item)
+        else:
+            item.unlink()
+        removed += 1
+        print("Deleted: {}".format(item.name))
+    print("Local cleanup completed. {} top-level items removed.".format(removed))
 
-        print(f"Local cleanup complete. {count} items removed.")
 
-    # Also clean MinIO
+def clean_data() -> None:
+    clean_local_data()
     clean_minio()
 
+
 if __name__ == "__main__":
-    confirmation = input("Are you sure you want to delete all local data AND MinIO bucket contents? (y/N): ")
-    if confirmation.lower() == "y":
+    confirmation = input(
+        "Run only the destructive cleanup operations explicitly enabled by "
+        "environment variables? (y/N): "
+    )
+    if confirmation.strip().lower() == "y":
         clean_data()
     else:
         print("Operation cancelled.")
