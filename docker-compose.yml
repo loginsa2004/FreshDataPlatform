@@ -884,7 +884,7 @@ services:
       AUTHORIZER_ADMIN_PRINCIPALS: "[admin]"
       AUTHORIZER_ALLOWED_REGISTRATION_DOMAIN: '["all"]'
       AUTHENTICATION_PROVIDER: basic
-      AUTHENTICATION_PUBLIC_KEYS: '["http://localhost:8585/api/v1/system/config/jwks"]'
+      AUTHENTICATION_PUBLIC_KEYS: '["http://openmetadata-server:8585/api/v1/system/config/jwks"]'
       AUTHENTICATION_AUTHORITY: https://accounts.google.com
       RSA_PUBLIC_KEY_FILE_PATH: ./conf/public_key.der
       RSA_PRIVATE_KEY_FILE_PATH: ./conf/private_key.der
