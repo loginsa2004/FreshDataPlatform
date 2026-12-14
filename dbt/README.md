@@ -1,107 +1,76 @@
-# Parallel dbt Transformations
+# Unified dbt Transformation Layer
 
-This folder is a parallel implementation of the existing PySpark transformations in `pipelines/`,
-plus the SQL-native transformation layer for ingestion sources.
+This dbt project unifies the transformation conventions used by FreshDataPlatform
+and ArcaP while retaining their distinct model families and warehouse adapters.
+It supports the medallion layers (bronze/silver/gold) and the staging/intermediate/
+marts organization. It does not imply that every model is portable across adapters:
+validate adapter-specific SQL and materializations per target.
 
-## What this project does
+## Model organization
 
-- Recreates SQL-native transformations for the canonical `odp_staffing_demand` domain.
-- During migration, canonical bronze/silver shims in `odp_staffing_demand` `ref()` transitional legacy `odp_staffing_demand` models.
-- Provides medallion dbt models for ingestion sources:
-  - bronze (`brz_*`) source-aligned normalization
-  - silver (`slv_*`) enrichment
-  - gold (`dim_*` / `fct_*`) serving models
-- Keeps model outputs aligned with the current warehouse-facing table names.
-- Supports dbt snapshots when SCD2 history tables are enabled.
-- Supports two execution modes:
-  - **Production mode** (`use_seed_data: false`): reads from warehouse source tables.
-  - **Local verification mode** (`use_seed_data: true`): reads from dbt seeds in `seeds/`.
+- `models/bronze/`: source-aligned ingestion normalization (`brz_*`).
+- `models/silver/`: enrichment and conformance (`slv_*`).
+- `models/gold/`: curated dimensions and facts (`dim_*`, `fct_*`).
+- `models/staging/`: raw-source cleaning and standardization (`stg_*`).
+- `models/intermediate/`: reusable business transformations (`int_*`).
+- `models/marts/`: analytics-ready serving models.
+- `seeds/`, `snapshots/`, `macros/`, and `tests/`: shared dbt assets.
 
-## Project layout
+FreshDataPlatform's canonical `odp_staffing_demand` models and seed verification
+flow remain supported. ArcaP's Dremio staging/mart models and phase-3 comparison
+model configuration remain represented. Keep source-specific models and tests
+in their existing directories until their SQL has been verified on each target.
 
-```text
-dbt/
-├── models/
-│   ├── bronze/
-│   │   └── <source>/               brz_<source>__<dataset> (view)
-│   │   └── odp_staffing_demand/    canonical shim views -> legacy brz_odp_staffing_demand__*
-│   ├── silver/
-│   │   └── <source>/               slv_<source>__<dataset>_enriched (view)
-│   │   └── odp_staffing_demand/    canonical shim views -> legacy slv_odp_staffing_demand__*
-│   ├── gold/
-│   │   └── <source>/               dim_* and fct_<dataset> models
-├── _model_templates/               Templates for adding new sources
-│   ├── bronze/                     brz + source YAML templates
-│   ├── silver/                     slv enriched template
-│   ├── gold/                       dim + fct + YAML templates
-├── seeds/                          Seed CSVs for local verification
-├── snapshots/                      SCD2 snapshot definitions
-└── profiles.yml                    Connection profiles (local + CI)
-```
+## Adapter and profile configuration
 
-## Quick start
+Install the adapter matching the target warehouse:
+- PostgreSQL: `dbt-postgres`
+- Dremio: `dbt-dremio`
 
-From repo root:
+Configure a local, untracked `profiles.yml` for profile
+`unified_data_engineering` with a PostgreSQL output and a Dremio output.
+Do not commit credentials. The selected output must match the installed adapter;
+a single invocation targets one adapter/warehouse at a time.
+
+## Local PostgreSQL verification
+
+From repository root, with the warehouse running and a PostgreSQL profile configured:
 
 ```bash
-# 1) Ensure warehouse Postgres is running
 docker compose up -d warehouse
-
-# 2) Validate connection
 .venv/bin/dbt debug --project-dir dbt --profiles-dir dbt
-
-# 3) Build complete parallel graph using seed data
+.venv/bin/dbt deps --project-dir dbt --profiles-dir dbt
 .venv/bin/dbt seed --project-dir dbt --profiles-dir dbt --full-refresh
+.venv/bin/dbt parse --project-dir dbt --profiles-dir dbt
+.venv/bin/dbt compile --project-dir dbt --profiles-dir dbt --vars '{use_seed_data: true}'
 .venv/bin/dbt run --project-dir dbt --profiles-dir dbt --vars '{use_seed_data: true}'
-.venv/bin/dbt snapshot --project-dir dbt --profiles-dir dbt --vars '{use_seed_data: true}'
 .venv/bin/dbt test --project-dir dbt --profiles-dir dbt --vars '{use_seed_data: true}'
 ```
 
-### Run ingestion source models only
+## Dremio verification
+
+With Dremio running and a Dremio profile output configured:
 
 ```bash
-# Example: run + test one source graph (bronze through gold)
-.venv/bin/dbt run  --project-dir dbt --profiles-dir dbt --select brz_<source>__<dataset>+
-.venv/bin/dbt test --project-dir dbt --profiles-dir dbt --select brz_<source>__<dataset>+
+dbt debug --project-dir dbt --profiles-dir dbt
+dbt deps --project-dir dbt --profiles-dir dbt
+dbt parse --project-dir dbt --profiles-dir dbt
+dbt compile --project-dir dbt --profiles-dir dbt --target dremio
 ```
 
-## Adding models for a new ingestion source
+Run Dremio models selectively after checking adapter-specific SQL, source
+relations, `dremio_space` configuration, and supported materializations. Do not
+assume PostgreSQL-only macros or SQL compile unchanged for Dremio.
 
-Templates for bronze, silver, and gold models live in `_model_templates/`
-(kept outside `models/` so dbt does not compile them).
+## Package management and lock file
 
-```bash
-# Copy and rename templates for your source
-cp _model_templates/bronze/brz_SOURCENAME__DATASET.sql \
-   models/bronze/<source>/brz_<source>__<dataset>.sql
-# Repeat for silver and gold — see docs/INGESTION_GUIDE.md for details
-```
+`packages.yml` pins `dbt_utils` 1.3.3, retaining FreshDataPlatform's newer
+existing pin. Run `dbt deps` using the project's supported dbt runtime to
+regenerate and verify `package-lock.yml`; never hand-edit its hash.
 
-Full instructions: [Data Ingestion Guide](../docs/INGESTION_GUIDE.md)
+## Documentation and lineage
 
-## Package management
-
-Run `dbt deps` before `dbt run` if packages are not already installed. The
-`packages.yml` file pins `dbt_utils` to `1.3.3` to keep dbt 1.9 compatible.
-
-## dbt docs + lineage UI
-
-Generate dbt docs artifacts from all dbt logic:
-
-```bash
-.venv/bin/dbt deps --project-dir dbt --profiles-dir dbt
-.venv/bin/dbt docs generate --project-dir dbt --profiles-dir dbt --vars '{use_seed_data: true}'
-```
-
-From repo root, you can also run:
-
-```bash
-make dbt-docs-refresh
-```
-
-This regenerates docs and serves them at `http://localhost:8089` through the
-`dbt-docs` static service.
-
-## Mapping
-
-Detailed transformation mapping lives in `dbt/TRANSFORMATION_MAPPING.md`.
+Generate docs with `dbt docs generate` after successful parse/compile and
+serve them using the platform's configured docs service. See
+[Data Ingestion Guide](../docs/INGESTION_GUIDE.md) and
+[Transformation Mapping](TRANSFORMATION_MAPPING.md).
