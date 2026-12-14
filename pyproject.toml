@@ -77,7 +77,7 @@ Issues = "https://github.com/loginsa2004/FreshDataPlatform/issues"
 ArcaP_Source = "https://github.com/loginsa2004/ArcaP"
 
 [tool.setuptools.packages.find]
-include = ["shared*", "pipelines*", "scripts*", "src*", "dremio_connector*"]
+include = ["shared*", "pipelines*", "scripts*", "src*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
