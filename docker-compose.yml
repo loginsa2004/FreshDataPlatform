@@ -628,7 +628,7 @@ services:
     platform: linux/amd64
     container_name: open-data-platform-prometheus-msteams
     environment:
-      - TEAMS_INCOMING_WEBHOOK_URL=${ALERT_TEAMS_WEBHOOK_URL:?Set ALERT_TEAMS_WEBHOOK_URL}
+      - TEAMS_INCOMING_WEBHOOK_URL=${ALERT_TEAMS_WEBHOOK_URL:-}
     ports:
       - "2000:2000"
 
