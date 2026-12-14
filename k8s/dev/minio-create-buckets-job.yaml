@@ -31,7 +31,7 @@ spec:
                   key: MINIO_ROOT_PASSWORD
             - name: MC_CONFIG_DIR
               value: /tmp/mc
-          command: ["/bin/sh", "-ec"]
+          command: ["/bin/bash", "-ec"]
           args:
             - |
               until /usr/bin/mc alias set myminio http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"; do
