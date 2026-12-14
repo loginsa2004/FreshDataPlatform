@@ -139,6 +139,20 @@ jobs:
           test -f .env.template
           cp .env.template .env
           docker compose --env-file .env config --quiet
+          docker compose --env-file .env config --format json > /tmp/compose.json
+          python - <<'PY'
+          import json
+          model = json.load(open("/tmp/compose.json", encoding="utf-8"))
+          exposed = []
+          for service, config in model.get("services", {}).items():
+              for port in config.get("ports", []):
+                  host_ip = port.get("host_ip")
+                  if host_ip != "127.0.0.1":
+                      exposed.append((service, port.get("published"), host_ip))
+          if exposed:
+              raise SystemExit(f"Published ports are not loopback-only: {exposed}")
+          print("All published Compose ports bind to 127.0.0.1")
+          PY
 
   dbt-validation:
     name: dbt dependency and PostgreSQL profile parse
