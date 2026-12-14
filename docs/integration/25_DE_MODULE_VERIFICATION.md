@@ -31,12 +31,12 @@ working capability. No row is marked PASS in this initial audit.
 | 1 | Source connectors and ingestion adapters | Fresh `pipelines/`; ArcaP Airbyte source inventory; unified `airflow/dags/airbyte_sync.py` and `docs/integration/AIRBYTE_INTEGRATION.md` | PARTIAL | Airbyte is deployed separately through the supported `abctl` Kubernetes-in-Docker path; the unified Airflow DAG can trigger and poll a configured connection via the public API. Configure a real endpoint/application/connection and verify one live sync and data reconciliation. Legacy ArcaP Compose overlays remain excluded because their runtime contract is obsolete and credentials/network assumptions are unsafe. |
 | 2 | Batch ingestion | Fresh `dags/`, `airflow/`, `pipelines/`, `scripts/` | PARTIAL | Verify idempotency, retries, checkpointing, source-to-target reconciliation and a full DAG run. |
 | 3 | CDC and streaming ingestion | Fresh Compose Kafka/Schema Registry services; Airflow/pipeline code | PARTIAL | Verify a live event/CDC source, offsets, schema evolution, replay and exactly-once/at-least-once semantics. |
-| 4 | Object and file storage | Fresh MinIO service; ArcaP `minio/sample-data/`; MinIO-related dbt models | PARTIAL | Provision buckets, import sample files, verify formats/partitions, lifecycle and read/write permissions. |
+| 4 | Object and file storage | Fresh MinIO service; ArcaP `minio/sample-data/`; MinIO-related dbt models | PARTIAL | Provision buckets, import sample files, verify formats/partitions, lifecycle and read/write permissions. The current `stg_minio_sales` development fixture is PostgreSQL-backed and must not be mistaken for a live MinIO source. |
 | 5 | Workflow orchestration and scheduling | Fresh Airflow webserver/scheduler/init and DAGs | PARTIAL | Run representative DAGs, retries, backfills, concurrency limits and failure recovery. ArcaP documentation mentions Dagster, but no verified Dagster runtime is included in the unified stack. |
 | 6 | Distributed processing and compute | Fresh `shared/utils/spark_helpers.py`, Spark dependencies and pipeline references | PARTIAL | Verify Spark runtime/cluster availability, executor resources, shuffle, scale-out and failure recovery. Helper code alone does not prove a running distributed cluster. |
-| 7 | Lakehouse and SQL query engine | ArcaP Dremio service, imported `config/dremio.conf`, Dremio setup SQL and Compose service | PARTIAL | Start Dremio, create and test PostgreSQL/MinIO/Elasticsearch sources, validate SQL endpoints and Iceberg/catalog integration. |
-| 8 | Warehouse and relational storage | Fresh warehouse/PostgreSQL services; unified `arcap-postgres` service | PARTIAL | Verify schemas, roles, migrations, connection pooling, isolation, backup and reconciliation between databases. |
-| 9 | ELT transformations and dimensional modeling | Fresh medallion dbt models plus 20 imported ArcaP SQL models | PARTIAL | Run `dbt deps`, parse and compile both PostgreSQL and Dremio targets; execute model builds and compare expected rows. |
+| 7 | Lakehouse and SQL query engine | ArcaP Dremio service, imported `config/dremio.conf`, Dremio setup SQL, Compose service and `docs/integration/DREMIO_SOURCE_SETUP.md` | PARTIAL | Register the `PostgreSQL_BusinessDB` and `elasticsearch` sources manually, validate their relation/index fields, then test Dremio SQL endpoints and Iceberg/catalog integration. |
+| 8 | Warehouse and relational storage | Fresh warehouse/PostgreSQL services; unified `arcap-postgres` service; `postgres/init-unified/01-business-demo.sql` | PARTIAL | On a fresh volume, verify the four synthetic source tables, least-privilege read access, migrations, pooling, isolation, backups and cross-database reconciliation. Existing volumes need a deliberate migration because init scripts run only once. |
+| 9 | ELT transformations and dimensional modeling | Fresh medallion dbt models plus 20 imported ArcaP SQL models; seeded PostgreSQL demo relations; non-empty `stg_minio_sales` development fixture | PARTIAL | Run `dbt deps`, parse and compile both PostgreSQL and Dremio targets; register Dremio sources, execute model builds and compare expected rows. Physical MinIO and Elasticsearch runtime data remain outstanding. |
 | 10 | Data quality and reconciliation | Fresh `tests/data_quality/`, QA framework and five imported Phase-3 dbt tests | PARTIAL | Run all data-quality, reconciliation and mutation tests against seeded fixtures; record results and thresholds. |
 | 11 | Schema registry, contracts and evolution | Fresh `schema/`, dataset contracts, dbt model YAML and Kafka Schema Registry service | PARTIAL | Validate compatibility rules, breaking-change policy, schema drift alerts and contract enforcement in live pipelines. |
 | 12 | Metadata catalog and discovery | Fresh DataHub services; unified OpenMetadata/MySQL/Elasticsearch services | PARTIAL | Start both catalog paths, ingest representative metadata and validate search, ownership, glossary and lifecycle operations. |
@@ -67,13 +67,20 @@ preconditions:
    `application_logs._doc`, `user_events._doc`, and
    `performance_metrics._doc`.
 3. MinIO-backed Dremio sources/spaces and sample data must be provisioned.
-4. `stg_minio_sales.sql` is currently an intentional zero-row placeholder.
-5. `phase3_stg_minio_customers.sql` expects a simulation table; the imported
-   Dremio setup SQL does not create that relation.
-6. ArcaP's historical PostgreSQL initialization scripts are not mounted into
-   the unified service: one contains a hardcoded database password, and the
-   enrichment script assumes a different table shape than the base script.
-   They must not be run as-is.
+4. The former zero-row `stg_minio_sales.sql` placeholder now reads the
+   synthetic `public.minio_sales_simulation` relation through the Dremio
+   PostgreSQL source. This is a deterministic development fixture, not a
+   physical MinIO ingestion; the real MinIO source/VDS is still outstanding.
+5. The unified `postgres/init-unified/01-business-demo.sql` bootstrap now
+   creates `public.minio_customers_simulation` and the related synthetic
+   customer/order/sales tables. It runs only when the PostgreSQL data volume is
+   first initialized; existing volumes require an explicit, reviewed migration.
+6. Dremio source registration is still a manual runtime step. Follow
+   `docs/integration/DREMIO_SOURCE_SETUP.md` and verify the exact source names
+   and index fields before running Dremio models.
+7. ArcaP's historical PostgreSQL enrichment initializer remains excluded: it
+   assumes a different table shape from the base initializer and must not be
+   run as-is.
 
 These blockers mean that the dbt source models are imported but are not yet
 proven end-to-end or production-ready.
