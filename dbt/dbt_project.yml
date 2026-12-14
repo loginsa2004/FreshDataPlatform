@@ -37,12 +37,14 @@ models:
     staging:
       +materialized: view
       +schema: staging
+      +dremio_space: staging
     intermediate:
       +materialized: view
       +schema: intermediate
     marts:
       +materialized: table
       +schema: marts
+      +dremio_space: marts
     phase3_direct_comparison:
       staging:
         +materialized: view
