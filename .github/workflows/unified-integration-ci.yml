@@ -278,14 +278,15 @@ jobs:
   minio-fixture-validation:
     name: MinIO sample fixture upload and object verification
     runs-on: ubuntu-latest
+    env:
+      MINIO_PINNED: cgr.dev/chainguard/minio@sha256:9e0fad30710a7b9d362aeb2f730cf6b431906dd1a67ed8f21b092af81f3f1513
+      MC_PINNED: cgr.dev/chainguard/minio-client@sha256:83dc28c5f83874025e4343d33d228ed0a2f0c45346f6b0168bffb6ed35d68e67
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Start isolated MinIO test container
         run: |
-          MINIO_PINNED="cgr.dev/chainguard/minio@sha256:9e0fad30710a7b9d362aeb2f730cf6b431906dd1a67ed8f21b092af81f3f1513"
-          MC_PINNED="cgr.dev/chainguard/minio-client@sha256:83dc28c5f83874025e4343d33d228ed0a2f0c45346f6b0168bffb6ed35d68e67"
           docker pull cgr.dev/chainguard/minio:latest
           docker pull cgr.dev/chainguard/minio-client:latest
           MINIO_LATEST=$(docker image inspect --format '{{index .RepoDigests 0}}' cgr.dev/chainguard/minio:latest)
