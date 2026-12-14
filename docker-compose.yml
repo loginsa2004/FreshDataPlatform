@@ -233,7 +233,7 @@ services:
       - ./minio/sample-data:/seed:ro
     entrypoint: ["/bin/bash", "-ec"]
     command: |
-      mc alias set myminio http://minio:9000 "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}"
+      mc alias set myminio http://minio:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
       attempt=0
       until mc ls myminio >/dev/null 2>&1; do
         attempt=$((attempt + 1))
