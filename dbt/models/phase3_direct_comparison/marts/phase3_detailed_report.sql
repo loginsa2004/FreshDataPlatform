@@ -6,7 +6,7 @@
 }}
 
 -- Rapport détaillé Phase 3 - Résultats complets
-SELECT 
+SELECT
     total_customers,
     postgres_count,
     minio_count,

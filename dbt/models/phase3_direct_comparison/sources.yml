@@ -18,7 +18,7 @@ sources:
           - name: last_name
           - name: email
           - name: created_at
-            
+
       - name: orders
         description: "Table orders depuis PostgreSQL"
         columns:
@@ -37,6 +37,6 @@ sources:
     tables:
       - name: customers
         description: "Customers depuis MinIO"
-        
+
       - name: sales
         description: "Sales depuis MinIO"

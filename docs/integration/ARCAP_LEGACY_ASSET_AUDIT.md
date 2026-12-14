@@ -1,8 +1,8 @@
 # ArcaP unique asset audit and integration decisions
 
 **Source repository:** `loginsa2004/ArcaP`, audited at main commit
-`61ae0c5491d6c74affea208b2f8c8ac4be9cd50e`.  
-**Target:** `loginsa2004/FreshDataPlatform`, integration branch only.  
+`61ae0c5491d6c74affea208b2f8c8ac4be9cd50e`.\
+**Target:** `loginsa2004/FreshDataPlatform`, integration branch only.\
 **Rule:** No ArcaP main changes. NILA and COLOSSUS Engine are out of scope.
 
 ## 1. Repository inventory

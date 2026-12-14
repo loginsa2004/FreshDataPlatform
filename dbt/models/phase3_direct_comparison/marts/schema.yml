@@ -5,7 +5,7 @@ models:
     description: |
       Comparaison complète multi-sources PostgreSQL vs MinIO avec métriques de qualité.
       Ce modèle effectue un FULL OUTER JOIN pour détecter les écarts de données.
-    
+
     columns:
       - name: total_customers
         description: "Nombre total de customers uniques (PostgreSQL + MinIO)"

@@ -33,7 +33,7 @@ final as (
         coalesce(co.total_amount, 0) as total_amount,
         co.first_order_date,
         co.last_order_date,
-        case 
+        case
             when co.total_amount > 1000 then 'VIP'
             when co.total_amount > 500 then 'Premium'
             else 'Standard'

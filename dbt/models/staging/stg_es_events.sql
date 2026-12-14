@@ -1,6 +1,6 @@
 {{ config(materialized='view') }}
 
-SELECT 
+SELECT
     "timestamp" as event_timestamp,
     event_type,
     CAST(NULL AS INTEGER) as user_id,  -- Field not mapped in Dremio
@@ -11,15 +11,15 @@ SELECT
     browser,
     country,
     referrer,
-    CASE 
+    CASE
         WHEN event_type IN ('purchase', 'signup', 'conversion') THEN 1
         ELSE 0
     END as is_conversion,
-    CASE 
+    CASE
         WHEN event_type = 'purchase' THEN 1
         ELSE 0
     END as is_purchase,
-    CASE 
+    CASE
         WHEN event_type IN ('click', 'page_view') THEN 1
         ELSE 0
     END as is_engagement

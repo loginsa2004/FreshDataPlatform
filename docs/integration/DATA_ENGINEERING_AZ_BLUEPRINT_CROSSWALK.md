@@ -1,7 +1,7 @@
 # Data Engineering A–Z Blueprint Crosswalk
 
-**Authoritative source:** Library file `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.2, 13 pages.  
-**Audit target:** `integration/unified-data-engineering`  
+**Authoritative source:** Library file `Data_Engineering_AZ_Complete_Plan_ENGLISH.pdf`, Version 1.2, 13 pages.\
+**Audit target:** `integration/unified-data-engineering`\
 **Rule:** This crosswalk uses the source blueprint's exact 25 engineering-module IDs and names. It does not replace them with a newly invented taxonomy.
 
 ## Executive interpretation

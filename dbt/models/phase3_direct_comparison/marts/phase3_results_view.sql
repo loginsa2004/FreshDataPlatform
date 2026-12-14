@@ -6,7 +6,7 @@
 }}
 
 -- Vue des résultats Phase 3
-SELECT 
+SELECT
     'Phase 3 - PostgreSQL vs MinIO Comparison' as report_title,
     total_customers,
     postgres_count,

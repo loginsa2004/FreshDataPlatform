@@ -32,30 +32,30 @@ comparison AS (
     SELECT
         COALESCE(p.customer_id, m.customer_id) as customer_id,
         COALESCE(p.email, m.email) as email,
-        
+
         -- Indicateurs de présence
         CASE WHEN p.customer_id IS NOT NULL THEN 1 ELSE 0 END as in_postgres,
         CASE WHEN m.customer_id IS NOT NULL THEN 1 ELSE 0 END as in_minio,
-        
+
         -- Comparaison des champs
-        CASE 
+        CASE
             WHEN p.email = m.email THEN 'MATCH'
             WHEN p.email IS NULL OR m.email IS NULL THEN 'MISSING'
             ELSE 'MISMATCH'
         END as email_comparison,
-        
-        CASE 
+
+        CASE
             WHEN p.country = m.country THEN 'MATCH'
             WHEN p.country IS NULL OR m.country IS NULL THEN 'MISSING'
             ELSE 'MISMATCH'
         END as country_comparison,
-        
+
         -- Métadonnées
         p.source_date as postgres_date,
         m.source_date as minio_date,
         p._loaded_at as postgres_loaded_at,
         m._loaded_at as minio_loaded_at,
-        
+
         CURRENT_TIMESTAMP as comparison_timestamp
     FROM postgres_data p
     FULL OUTER JOIN minio_data m

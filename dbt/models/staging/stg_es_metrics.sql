@@ -1,13 +1,13 @@
 {{ config(materialized='view') }}
 
-SELECT 
+SELECT
     "timestamp" as metric_timestamp,
     metric_type as metric_name,
     service,
     "value" as metric_value,
     host,
     environment,
-    CASE 
+    CASE
         WHEN metric_type = 'cpu_usage' AND "value" > 80 THEN 1
         WHEN metric_type = 'memory_usage' AND "value" > 85 THEN 1
         WHEN metric_type = 'error_rate' AND "value" > 5 THEN 1
