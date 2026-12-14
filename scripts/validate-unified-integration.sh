@@ -137,7 +137,7 @@ fi
 if command -v python3 >/dev/null 2>&1; then
   if python3 -m pip check >/dev/null 2>&1; then pass "installed Python dependency consistency"; else warn "pip check unavailable or installed environment has dependency conflicts"; fi
   if python3 -m pytest --version >/dev/null 2>&1; then
-    if python3 -m pytest tests/unit/test_integration_safety_gates.py -q; then pass "integration safety regression tests"; else fail "integration safety regression tests"; fi
+    if python3 -m pytest --confcutdir=tests/unit tests/unit/test_integration_safety_gates.py -q; then pass "integration safety regression tests"; else fail "integration safety regression tests"; fi
   else
     warn "pytest unavailable; Python unit tests deferred"
   fi
