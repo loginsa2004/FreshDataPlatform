@@ -93,3 +93,15 @@ Merge remains blocked until:
 - every remaining exception is documented and explicitly approved.
 
 This handoff intentionally does not contain a merge command.
+
+
+## Current pre-Termux CI checkpoint
+
+The six-job integration workflow passed on code commit
+`9c63e3daaf0ce6acff86e439c18d2ca047ccbc73`.
+[Open the successful run](https://github.com/loginsa2004/FreshDataPlatform/actions/runs/49189479229).
+
+The current branch head is `b7bde0cd5db0484b1d2a43c19f51be1689c48d5a`;
+the commits after the CI-tested code commit update audit/handoff documentation
+only. If any source/configuration code changes before the local run, CI must
+be rerun on the new code commit.
