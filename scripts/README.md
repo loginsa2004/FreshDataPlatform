@@ -415,3 +415,18 @@ AKS_IMAGES=frontend,portal-api AKS_IMAGE_UPDATE_ROLLOUT_TIMEOUT=900s make k8s-ak
 ```
 
 Supported `AKS_IMAGES` values: `airflow`, `frontend`, `portal-api`, `jupyter`, `minio-sso-bridge`.
+
+
+## Additional ArcaP service operations
+
+ArcaP's service family includes Dremio, Polaris/Iceberg, OpenMetadata,
+Elasticsearch, MySQL, Airbyte, Superset, MinIO, and local AI/RAG components.
+Their deployment and diagnostic scripts must be invoked only after the
+corresponding service definitions and paths have been validated in the
+unified Compose/Kubernetes configuration. Do not rely on historical demo
+credentials or old standalone compose filenames.
+
+For current unified operations, use the root Makefile targets such as
+`make platform-status`, `make platform-logs`, and the `make arcap-dbt-*`
+targets. All logs, exported configs, and issue attachments must be scrubbed
+of credentials, tokens, private keys, and personal data.
