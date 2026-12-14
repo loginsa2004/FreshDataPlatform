@@ -293,7 +293,7 @@ models:
       tags: ['job_market', 'fact', 'fabric']
     columns:
       - name: aanvraag_sk
-        description: "Surrogate key (MD5 hash of aanvraag_id)."
+        description: "Surrogate key inherited from the canonical fact_job_postings model."
         tests:
           - not_null
           - unique
