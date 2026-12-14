@@ -165,7 +165,7 @@ services:
       - ./ops/keycloak:/opt/keycloak/data/import
 
   minio:
-    image: cgr.dev/chainguard/minio:latest
+    image: cgr.dev/chainguard/minio@sha256:9e0fad30710a7b9d362aeb2f730cf6b431906dd1a67ed8f21b092af81f3f1513
     pull_policy: always
     container_name: open-data-platform-minio
     depends_on:
